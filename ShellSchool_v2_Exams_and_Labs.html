@@ -1,0 +1,2048 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ShellSchool — Learn Cybersecurity, PowerShell &amp; Linux</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   DESIGN IDEA: "The terminal field manual."
+   Every track is a terminal window with its own prompt glyph and
+   phosphor colour: amber [!] cyber, blue PS> PowerShell, green $ Linux.
+   Progress is drawn as ASCII bars. Labs are a safe, simulated terminal
+   (or a "spot the red flags" inspector) that never touches your computer.
+   Fonts fall back to system mono/sans if you're offline.
+   ============================================================ */
+:root{
+  --bg:#0a0f0d; --panel:#0f1614; --panel2:#141d1a; --line:#223029;
+  --text:#d9e6df; --dim:#86998f; --ok:#5af78e; --bad:#ff6b5e; --acc:#5af78e;
+  --mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --sans:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+}
+body[data-track="cyber"]{--acc:#ffb347}
+body[data-track="powershell"]{--acc:#5aa9ff}
+body[data-track="linux"]{--acc:#5af78e}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; color:var(--text); font-family:var(--sans); line-height:1.65; font-size:17px;
+  background:
+    radial-gradient(1000px 500px at 85% -10%, color-mix(in srgb,var(--acc) 12%,transparent), transparent 60%),
+    repeating-linear-gradient(0deg, rgba(255,255,255,.018) 0 1px, transparent 1px 3px),
+    var(--bg);
+  min-height:100vh;
+}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--acc); outline-offset:3px; border-radius:4px}
+.wrap{max-width:1180px; margin:0 auto; padding:0 22px}
+
+/* ---------- top bar ---------- */
+header.top{border-bottom:1px solid var(--line); background:rgba(10,15,13,.85); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10}
+header.top .wrap{display:flex; align-items:center; justify-content:space-between; height:58px; gap:12px}
+.brand{font-family:var(--mono); font-weight:800; text-decoration:none; letter-spacing:-.02em; font-size:18px}
+.brand b{color:var(--acc)} .brand .cursor{margin-left:2px}
+nav.tabs{display:flex; gap:6px; flex-wrap:wrap}
+nav.tabs a{font-family:var(--mono); font-size:13px; text-decoration:none; color:var(--dim); padding:6px 10px; border:1px solid transparent; border-radius:6px}
+nav.tabs a:hover{color:var(--text); border-color:var(--line)}
+nav.tabs a[aria-current="page"]{color:var(--acc); border-color:var(--acc)}
+
+.cursor{display:inline-block; width:.6em; height:1.05em; background:var(--acc); vertical-align:-.15em; animation:blink 1.1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.cursor{animation:none} html{scroll-behavior:auto} *{transition:none!important}}
+
+/* ---------- home ---------- */
+.hero{padding:72px 0 36px}
+.kicker{font-family:var(--mono); color:var(--acc); font-size:14px; margin:0 0 14px}
+.hero h1{font-family:var(--mono); font-weight:800; font-size:clamp(34px,6.4vw,68px); line-height:1.04; letter-spacing:-.04em; margin:0 0 20px; max-width:15ch}
+.hero h1 em{font-style:normal; color:var(--acc)}
+.hero p.lead{max-width:62ch; color:var(--dim); font-size:19px; margin:0}
+.cards{display:grid; grid-template-columns:repeat(auto-fit,minmax(290px,1fr)); gap:22px; padding:28px 0 20px}
+.card{display:block; text-decoration:none; background:var(--panel); border:1px solid var(--line); border-radius:10px; overflow:hidden; transition:transform .18s, border-color .18s, box-shadow .18s}
+.card:hover{transform:translateY(-4px); border-color:var(--acc); box-shadow:0 12px 40px -18px var(--acc)}
+.chrome{display:flex; align-items:center; gap:7px; padding:10px 14px; background:var(--panel2); border-bottom:1px solid var(--line); font-family:var(--mono); font-size:12px; color:var(--dim)}
+.chrome i{width:10px; height:10px; border-radius:50%; background:#2b3b35; display:block}
+.chrome span{margin-left:auto}
+.cardbody{padding:22px 22px 24px}
+.glyph{font-family:var(--mono); font-weight:800; font-size:40px; color:var(--acc); line-height:1; margin-bottom:12px}
+.card h2{font-family:var(--mono); margin:0 0 8px; font-size:24px; letter-spacing:-.02em}
+.card p{margin:0 0 18px; color:var(--dim); font-size:15.5px}
+.bar{font-family:var(--mono); font-size:13px; color:var(--acc); margin-bottom:4px; white-space:pre}
+.bar2{font-family:var(--mono); font-size:12px; color:var(--dim); margin-bottom:14px}
+.go{font-family:var(--mono); font-size:14px; color:var(--acc)}
+.how{display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:14px; margin:26px 0 60px}
+.how div{border-left:2px solid var(--line); padding:4px 0 4px 16px; color:var(--dim); font-size:15px}
+.how b{display:block; font-family:var(--mono); color:var(--text); font-size:14px; margin-bottom:2px}
+
+/* ---------- lecture layout ---------- */
+.lay{display:grid; grid-template-columns:290px minmax(0,1fr); gap:38px; padding:34px 0 70px}
+aside.side{position:sticky; top:82px; align-self:start; max-height:calc(100vh - 100px); overflow:auto}
+.side h2{font-family:var(--mono); font-size:13px; text-transform:uppercase; letter-spacing:.12em; color:var(--acc); margin:0 0 4px}
+.side h2.lh{margin-top:20px; margin-bottom:8px}
+.side .meter{font-family:var(--mono); font-size:12px; color:var(--dim); margin-bottom:14px; white-space:pre}
+.side ol{list-style:none; margin:0; padding:0; border:1px solid var(--line); border-radius:10px; overflow:hidden; background:var(--panel)}
+.side li a{display:flex; gap:10px; align-items:center; padding:10px 12px; text-decoration:none; font-size:14.5px; border-bottom:1px solid var(--line); color:var(--dim)}
+.side li:last-child a{border-bottom:0}
+.side li a:hover{background:var(--panel2); color:var(--text)}
+.side li a[aria-current="page"]{background:var(--panel2); color:var(--text); box-shadow:inset 3px 0 0 var(--acc)}
+.side .n{font-family:var(--mono); font-size:12px; min-width:26px; height:26px; padding:0 3px; display:grid; place-items:center; border:1px solid var(--line); border-radius:6px; flex:none}
+.side .done .n{background:var(--acc); color:#06100b; border-color:var(--acc); font-weight:800}
+.side .t{flex:1; line-height:1.3}
+.side .tag, .labcta .tag{font-family:var(--mono); font-size:10px; letter-spacing:.08em; color:var(--acc); border:1px solid var(--acc); padding:1px 5px; border-radius:4px}
+
+article.lec .path{font-family:var(--mono); font-size:13px; color:var(--dim); margin:0 0 10px; overflow-wrap:anywhere}
+article.lec .path b{color:var(--acc); font-weight:600}
+article.lec h1{font-family:var(--mono); font-weight:800; font-size:clamp(26px,4vw,42px); letter-spacing:-.035em; line-height:1.1; margin:0 0 26px}
+.badge{display:inline-block; font-family:var(--mono); font-size:12px; letter-spacing:.1em; color:#06100b; background:var(--acc); padding:3px 9px; border-radius:4px; margin-bottom:12px}
+.prose p{margin:0 0 16px; max-width:70ch}
+.prose h3{font-family:var(--mono); font-size:18px; margin:30px 0 10px; color:var(--acc)}
+.prose h3::before{content:"## "; opacity:.55}
+.prose ul{margin:0 0 18px; padding-left:22px; max-width:70ch}
+.prose li{margin-bottom:6px}
+.prose strong{color:#fff; font-weight:600}
+code{font-family:var(--mono); font-size:.88em; background:var(--panel2); border:1px solid var(--line); padding:1px 6px; border-radius:5px; color:var(--acc)}
+.code{position:relative; margin:0 0 20px; max-width:80ch}
+.code pre{margin:0; background:#070b09; border:1px solid var(--line); border-left:3px solid var(--acc); border-radius:8px; padding:16px 18px; overflow-x:auto}
+.code pre code{background:none; border:0; padding:0; color:#cfe9db; font-size:14px; line-height:1.6}
+.copy{position:absolute; top:8px; right:8px; font-family:var(--mono); font-size:11px; background:var(--panel2); color:var(--dim); border:1px solid var(--line); border-radius:5px; padding:3px 8px; cursor:pointer}
+.copy:hover{color:var(--acc); border-color:var(--acc)}
+.callout{border:1px dashed var(--acc); background:color-mix(in srgb,var(--acc) 7%,transparent); border-radius:8px; padding:12px 16px; margin:0 0 20px; max-width:70ch; font-size:15.5px}
+.callout::before{content:"NOTE // "; font-family:var(--mono); font-weight:600; color:var(--acc)}
+
+/* lab call-to-action shown inside lectures */
+.labcta{display:flex; flex-wrap:wrap; gap:6px 14px; align-items:center; margin:32px 0 0; padding:16px 18px; border:1px dashed var(--acc); border-radius:10px; text-decoration:none; background:color-mix(in srgb,var(--acc) 7%,transparent); max-width:80ch}
+.labcta:hover{background:color-mix(in srgb,var(--acc) 15%,transparent)}
+.labcta b{font-family:var(--mono)}
+.labcta .go2{color:var(--dim); font-size:14.5px; margin-left:auto}
+
+/* ---------- quiz ---------- */
+.quiz{margin-top:44px; border:1px solid var(--line); border-radius:12px; background:var(--panel); overflow:hidden}
+.quiz > header{display:flex; justify-content:space-between; gap:12px; align-items:center; flex-wrap:wrap; padding:14px 20px; background:var(--panel2); border-bottom:1px solid var(--line); font-family:var(--mono)}
+.quiz > header h2{margin:0; font-size:16px; color:var(--acc)}
+.quiz > header span{font-size:12px; color:var(--dim)}
+.quiz form{padding:8px 20px 22px}
+fieldset{border:0; padding:0; margin:22px 0 0; min-width:0}
+legend{font-weight:600; padding:0; margin-bottom:10px; max-width:70ch}
+legend .qn{font-family:var(--mono); color:var(--acc); margin-right:8px}
+.opt{display:flex; gap:12px; align-items:flex-start; padding:10px 14px; margin-bottom:8px; border:1px solid var(--line); border-radius:8px; cursor:pointer; transition:border-color .12s, background .12s; background:var(--bg)}
+.opt:hover{border-color:var(--acc)}
+.opt input{margin-top:6px; accent-color:var(--acc)}
+.opt:has(input:checked){border-color:var(--acc); background:color-mix(in srgb,var(--acc) 9%,var(--bg))}
+.opt.right{border-color:var(--ok)!important; background:rgba(90,247,142,.10)!important}
+.opt.wrong{border-color:var(--bad)!important; background:rgba(255,107,94,.10)!important}
+.opt.right::after{content:"✓ correct"; margin-left:auto; font-family:var(--mono); font-size:12px; color:var(--ok); white-space:nowrap}
+.opt.wrong::after{content:"✗ your answer"; margin-left:auto; font-family:var(--mono); font-size:12px; color:var(--bad); white-space:nowrap}
+.why{display:none; font-size:15px; color:var(--dim); padding:4px 4px 0 4px; max-width:70ch}
+.why b{color:var(--text)}
+fieldset.checked .why{display:block}
+.actions{display:flex; gap:12px; flex-wrap:wrap; align-items:center; margin-top:26px}
+.btn{font-family:var(--mono); font-size:14px; font-weight:600; background:var(--acc); color:#06100b; border:0; border-radius:8px; padding:11px 20px; cursor:pointer; text-decoration:none; display:inline-block}
+.btn:hover{filter:brightness(1.1)}
+.btn.ghost{background:transparent; color:var(--text); border:1px solid var(--line)}
+.btn.ghost:hover{border-color:var(--acc); color:var(--acc)}
+.btn.sm{padding:6px 12px; font-size:12.5px}
+.btn:disabled{opacity:.5; cursor:default}
+.msg{font-family:var(--mono); font-size:13px; color:var(--bad)}
+.count{font-family:var(--mono); font-size:13px; color:var(--dim)}
+.result{margin-top:22px; padding:18px 20px; border-radius:10px; border:1px solid var(--line); font-family:var(--mono)}
+.result.pass{border-color:var(--ok); background:rgba(90,247,142,.08)}
+.result.fail{border-color:var(--bad); background:rgba(255,107,94,.08)}
+.result .big{font-size:28px; font-weight:800; letter-spacing:-.03em}
+.result.pass .big{color:var(--ok)} .result.fail .big{color:var(--bad)}
+.result p{margin:6px 0 0; font-family:var(--sans); color:var(--dim); font-size:15.5px}
+.pager{display:flex; justify-content:space-between; gap:12px; margin-top:34px; flex-wrap:wrap}
+
+/* ---------- labs ---------- */
+.task{border:1px solid var(--line); border-left:3px solid var(--acc); background:var(--panel); border-radius:8px; padding:14px 18px; margin:0 0 14px; max-width:80ch}
+.task .meta{font-family:var(--mono); font-size:12px; color:var(--acc); letter-spacing:.08em; margin-bottom:6px; white-space:pre-wrap}
+.task p{margin:0 0 10px}
+.hintrow{display:flex; gap:12px; align-items:center; flex-wrap:wrap}
+.hint{font-size:14.5px; color:var(--dim)}
+.term{background:#050806; border:1px solid var(--line); border-radius:10px; overflow:hidden; margin:0 0 20px; max-width:80ch}
+.term:focus-within{border-color:var(--acc)}
+.term .screen{padding:14px 16px; height:360px; overflow:auto; font-family:var(--mono); font-size:13.5px; line-height:1.55; white-space:pre-wrap; overflow-wrap:anywhere}
+.term .ln .p{color:var(--acc)}
+.term .out{color:#bcd4c6; margin-bottom:6px}
+.term .err{color:var(--bad); margin-bottom:6px}
+.term .note{color:var(--ok); margin:4px 0 12px; font-family:var(--sans); font-size:14.5px; white-space:normal}
+.term .note code{font-size:.9em}
+.term .sys{color:var(--dim); margin-bottom:8px}
+.term form{display:flex; align-items:center; border-top:1px solid var(--line); background:#070b09}
+.term .pr{font-family:var(--mono); font-size:13.5px; padding:12px 0 12px 16px; color:var(--acc); white-space:pre}
+.term input{flex:1; min-width:0; background:transparent; border:0; color:var(--text); font-family:var(--mono); font-size:14px; padding:12px 16px 12px 4px; outline:none}
+.pick{display:grid; gap:10px; max-width:80ch; margin:0 0 6px}
+.pk{display:grid; grid-template-columns:110px 1fr auto; gap:12px; text-align:left; width:100%; background:var(--bg); color:var(--text); font:inherit; border:1px solid var(--line); border-radius:8px; padding:11px 14px; cursor:pointer}
+.pk .k{font-family:var(--mono); font-size:12.5px; color:var(--acc); padding-top:2px}
+.pk .x{font-size:15.5px; overflow-wrap:anywhere}
+.pk .flag{font-family:var(--mono); font-size:12px; color:var(--dim); white-space:nowrap}
+.pk:hover{border-color:var(--acc)}
+.pk[aria-pressed="true"]{border-color:var(--bad); background:rgba(255,107,94,.08)}
+.pk[aria-pressed="true"] .flag::before{content:"⚑ flagged"; color:var(--bad)}
+.pk[aria-pressed="false"] .flag::before{content:"click to flag"}
+.pk.checked .flag::before{content:none!important}
+.pk.right{border-color:var(--ok)!important; background:rgba(90,247,142,.08)!important}
+.pk.right .flag{color:var(--ok)}
+.pk.wrong{border-color:var(--bad)!important; background:rgba(255,107,94,.10)!important}
+.pk.wrong .flag{color:var(--bad)}
+.pk:disabled{cursor:default; color:var(--text)}
+.pkwhy{font-size:14.5px; color:var(--dim); padding:6px 8px 2px; max-width:80ch}
+.pkwhy b{color:var(--text)}
+
+footer.foot{border-top:1px solid var(--line); padding:26px 0 40px; color:var(--dim); font-size:14px}
+footer.foot .wrap{display:flex; justify-content:space-between; gap:16px; flex-wrap:wrap}
+footer.foot button{background:none; border:1px solid var(--line); color:var(--dim); font-family:var(--mono); font-size:12px; border-radius:6px; padding:6px 10px; cursor:pointer}
+footer.foot button:hover{color:var(--bad); border-color:var(--bad)}
+
+/* ---------- responsive ---------- */
+@media (max-width:880px){
+  .lay{grid-template-columns:1fr; gap:22px}
+  aside.side{position:static; max-height:none}
+  .side ol{display:flex; flex-wrap:wrap; border:0; background:none; gap:8px}
+  .side li a{padding:0; border:0; background:none!important; box-shadow:none!important}
+  .side li .t, .side li .tag{display:none}
+  .side .n{min-width:40px; height:40px; font-size:14px}
+  .side li a[aria-current="page"] .n{border-color:var(--acc); color:var(--acc)}
+  .hero{padding-top:44px}
+}
+@media (max-width:560px){
+  .pk{grid-template-columns:1fr; gap:4px}
+  .term .screen{height:300px}
+}
+</style>
+</head>
+<body data-track="">
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#/" aria-label="ShellSchool home">shell<b>school</b>:~$<span class="cursor" aria-hidden="true"></span></a>
+    <nav class="tabs" id="tabs" aria-label="Tracks"></nav>
+  </div>
+</header>
+
+<main id="app" class="wrap" tabindex="-1"></main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Educational use only. Practice only on systems you own or have written permission to test.</span>
+    <button id="reset" type="button">reset progress</button>
+  </div>
+</footer>
+
+<script>
+/* ============================================================
+   COURSE CONTENT
+   Lecture text mini-format (rendered by render() below):
+     ## Heading         -> sub-heading
+     - item             -> bullet list
+     !! text            -> callout
+     [[code]] ... [[/code]]  -> code block
+     {{code}}           -> inline code      **bold** -> bold
+   Q(question, [options], indexOfCorrect, explanation)
+   Options are shuffled each attempt.
+
+   LABS (2 per track), each has:  t, after (suggested after lecture N),
+   mins, kind:'term' (simulated terminal, step by step) or
+   kind:'pick' (spot-the-red-flags inspector).
+   ============================================================ */
+const Q=(q,o,a,w)=>({q,o,a,w});
+const L=(t,b,qs,test)=>({t,b,qs,test});
+
+const TRACKS={
+
+/* =========================== CYBERSECURITY =========================== */
+cyber:{
+ name:'Cybersecurity', glyph:'[!]', file:'cyber.md',
+ blurb:'Threats, malware, phishing, crypto, web attacks and incident response — the defender\'s foundation.',
+ lectures:[
+
+ L('The CIA Triad & the Security Mindset',String.raw`
+Cybersecurity is the practice of protecting systems, networks and data from unauthorized access, damage or disruption. Nearly every security control you will ever meet exists to protect one of three goals, known as the **CIA Triad**.
+
+## The three pillars
+- **Confidentiality** — only authorized people can see the data. Tools: encryption, access controls, MFA.
+- **Integrity** — data stays accurate and isn't changed without permission. Tools: hashing, digital signatures, version control, backups.
+- **Availability** — systems and data are usable when needed. Tools: redundancy, backups, DDoS protection, patching.
+
+## Mapping attacks to the triad
+- A stolen customer database breaks **confidentiality**.
+- An attacker silently changing account balances breaks **integrity**.
+- Ransomware locking hospital records breaks **availability** (and often the other two as well).
+
+## The mindset
+- Attackers need to find **one** weakness; defenders must cover **all** of them.
+- Security is always a trade-off between protection, usability and cost.
+- **Least privilege:** give every user and program only the access it needs, and nothing more.
+- Assume breach: plan for what happens when (not if) something fails.
+
+!! Ethics first. Only test systems you own or have explicit written permission to test. Unauthorized access is illegal almost everywhere.
+`,[
+ Q('An attacker secretly changes a student\'s grade in a database. Which pillar of the CIA Triad is violated?',['Confidentiality','Integrity','Availability','Authentication'],1,'Changing data without permission is an integrity violation. Nobody necessarily saw the data, and it stayed online.'),
+ Q('A DDoS attack knocks an online store offline during a sale. Which pillar is attacked?',['Availability','Integrity','Confidentiality','Non-repudiation'],0,'DDoS floods a service so legitimate users cannot reach it, which is an attack on availability.'),
+ Q('What does the principle of least privilege say?',['Admins should share one account','Users get only the access they need to do their job','Every user should be able to read every file','Passwords should be as short as possible'],1,'Limiting access limits the damage from mistakes, malware and stolen accounts.')
+ ]),
+
+ L('Threats, Vulnerabilities & Risk',String.raw`
+Security people use precise vocabulary. Learn these four terms and the rest of the field gets easier.
+
+## Core terms
+- **Vulnerability** — a weakness (an unpatched server, a weak password, a misconfigured bucket).
+- **Threat** — anything that could exploit a vulnerability (a criminal, malware, even a flood).
+- **Exploit** — the actual technique or code that takes advantage of a vulnerability.
+- **Risk** — the chance of harm. A simple model is: **risk = likelihood × impact**.
+
+## Who are the threat actors?
+- **Script kiddies** — low skill, use tools others built.
+- **Hacktivists** — motivated by a cause.
+- **Cybercriminals** — motivated by money (ransomware, fraud).
+- **Insiders** — employees or contractors with legitimate access who misuse it, maliciously or by accident.
+- **Nation-state / APT groups** — well-funded, patient, targeted.
+
+## Useful concepts
+- **Attack surface:** every place an attacker could try to get in. Smaller is better.
+- **Zero-day:** a vulnerability with no patch available yet.
+- **CVE:** a public ID (like CVE-2021-44228) assigned to a known vulnerability so everyone can talk about the same bug.
+- **Risk responses:** mitigate, accept, transfer (insurance) or avoid.
+`,[
+ Q('An internet-facing server is running software with a known, unpatched flaw. What is the flaw called?',['A threat','A vulnerability','An exploit kit','A control'],1,'A weakness in a system is a vulnerability. The threat is whoever or whatever could take advantage of it.'),
+ Q('Using the simple risk model, what is risk?',['Threat + patch','Likelihood × impact','Cost ÷ time','Vulnerabilities − controls'],1,'A likely event with big impact is high risk. An unlikely event with tiny impact is low risk.'),
+ Q('An employee with legitimate access copies customer data to sell it. What kind of threat actor is this?',['Insider','Hacktivist','Script kiddie','Nation-state'],0,'Insiders already have trusted access, which is why monitoring and least privilege matter so much.')
+ ]),
+
+ L('Malware: Know Your Enemy',String.raw`
+**Malware** is software built to do harm. The names describe how it behaves, not how dangerous it is.
+
+## Common types
+- **Virus** — attaches itself to a legitimate file and spreads when that file is run.
+- **Worm** — spreads by itself across networks with no user action.
+- **Trojan** — pretends to be useful software (a "free" game, a cracked app) while doing something malicious.
+- **Ransomware** — encrypts your files and demands payment for the key.
+- **Spyware / keylogger** — secretly records activity or keystrokes.
+- **Rootkit** — hides deep in the system so other malware stays invisible.
+- **Backdoor / RAT** — gives an attacker remote control.
+- **Botnet** — many infected machines controlled together, often used for DDoS.
+
+## How it gets in
+Phishing attachments, malicious downloads, infected USB drives, unpatched software, and stolen remote-access credentials.
+
+## Defenses
+- Keep operating systems and apps **patched**.
+- Use reputable **antivirus / EDR** (endpoint detection and response).
+- Don't run as administrator day to day (least privilege).
+- Keep **backups** following the 3-2-1 rule: 3 copies, 2 different media, 1 offline or off-site. Test your restores!
+
+!! "Fileless" malware lives in memory and abuses built-in tools such as PowerShell, which is one reason you will learn to read PowerShell logs later in this course.
+`,[
+ Q('Which malware spreads across a network on its own, without anyone opening a file?',['Trojan','Worm','Keylogger','Adware'],1,'Worms self-replicate. A virus needs a host file to be executed.'),
+ Q('A "free" photo editor secretly installs a remote-access tool. What type of malware is the editor?',['Trojan','Worm','Rootkit','Botnet'],0,'A trojan disguises itself as something legitimate.'),
+ Q('Which control best limits the damage from ransomware?',['A longer Wi-Fi password','Regular, tested, offline backups','Disabling the firewall','Using one password everywhere'],1,'If you can restore clean copies, you don\'t need to pay. Offline copies can\'t be encrypted by malware on the network.')
+ ]),
+
+ L('Social Engineering & Phishing',String.raw`
+Technology is hard to break; people are easier. **Social engineering** manipulates people into giving up access or information, and it is behind most real-world breaches.
+
+## Flavors of phishing
+- **Phishing** — mass emails pretending to be a bank, delivery firm or IT department.
+- **Spear phishing** — targeted at one person, using personal details to look real.
+- **Whaling** — spear phishing aimed at executives.
+- **Smishing** — phishing by SMS. **Vishing** — by phone call.
+
+## Other techniques
+- **Pretexting:** inventing a believable story ("Hi, I'm from IT and need your login to fix your account").
+- **Baiting:** leaving an infected USB drive somewhere curious people will plug it in.
+- **Tailgating:** following someone through a secure door.
+
+## Red flags
+- Urgency or threats ("Your account closes in 1 hour!")
+- Sender address that is almost right (paypa1.com)
+- Links whose hover-text doesn't match the displayed text
+- Unexpected attachments, or requests for passwords, codes or gift cards
+
+## What to do
+- Slow down. Urgency is the attacker's best tool.
+- **Verify through a separate, known channel** (call the number you already have, not the one in the message).
+- Report it to your IT/security team. Reporting helps protect everyone else.
+`,[
+ Q('An email uses your name, your manager\'s name and a real project title to trick you into opening an attachment. This is…',['Smishing','Spear phishing','Tailgating','A DDoS'],1,'Personalised, targeted phishing is spear phishing.'),
+ Q('What is phishing delivered over SMS text message called?',['Vishing','Whaling','Smishing','Baiting'],2,'SMS + phishing = smishing. Voice calls are vishing.'),
+ Q('You get an urgent email from "the CEO" asking you to buy gift cards. Best response?',['Buy them quickly so you don\'t get in trouble','Reply asking for more details','Verify using a separate, known contact method and report it','Forward it to coworkers'],2,'Always verify through a channel the attacker doesn\'t control, then report.')
+ ]),
+
+ L('Passwords, Hashing & Multi-Factor Authentication',String.raw`
+**Authentication** proves who you are. There are three classic factors:
+
+- **Something you know** — password, PIN
+- **Something you have** — phone, hardware key, smart card
+- **Something you are** — fingerprint, face
+
+**Multi-factor authentication (MFA)** combines two or more *different* factors. A password plus an authenticator-app code is MFA. Two passwords is not.
+
+## Good password habits
+- **Length beats complexity.** A 16+ character passphrase is stronger than "P@ssw0rd1!".
+- Use a **unique** password for every site, and keep them in a **password manager**.
+- Turn on MFA everywhere, especially email and banking. Hardware keys and authenticator apps beat SMS codes.
+
+## How sites should store passwords
+Never in plain text. Systems store a **hash**, a one-way fingerprint of the password. A random **salt** is added per user so two people with the same password get different hashes and pre-computed "rainbow tables" are useless. Use slow, purpose-built algorithms such as **bcrypt, scrypt or Argon2**.
+
+## Password attacks
+- **Brute force** — try every combination.
+- **Dictionary** — try common words and leaked passwords.
+- **Password spraying** — try a few very common passwords against many accounts.
+- **Credential stuffing** — reuse username/password pairs leaked from other breaches. This is why unique passwords matter.
+`,[
+ Q('Which of these is true multi-factor authentication?',['Password + security question','Password + authenticator-app code','Two different passwords','A long password'],1,'MFA needs different factor types: knowledge + possession here. A security question is still "something you know".'),
+ Q('Why do systems add a unique salt before hashing a password?',['To make the password shorter','So identical passwords produce different hashes and rainbow tables fail','So the password can be decrypted later','To speed up logins'],1,'Salts defeat pre-computed hash tables and hide which users share a password.'),
+ Q('Attackers take email/password pairs leaked from Site A and try them on Site B. This is…',['Credential stuffing','A buffer overflow','Whaling','Tailgating'],0,'Credential stuffing exploits password reuse.')
+ ]),
+
+ L('Networking Fundamentals for Security',String.raw`
+You cannot defend a network you don't understand. Here are the essentials.
+
+## Addresses and ports
+- **IP address** — identifies a device on a network (192.168.1.20, or IPv6 like 2001:db8::1).
+- **MAC address** — hardware address used on the local network segment.
+- **Port** — a numbered "door" on a device (0–65535) that identifies a service.
+
+## Protocols
+- **TCP** — reliable, connection-based (web, email, SSH).
+- **UDP** — fast, no handshake (DNS queries, streaming, VoIP).
+- **DNS** — translates names like example.com into IP addresses.
+- **HTTP / HTTPS** — the web, HTTPS being encrypted.
+
+## Ports worth memorizing
+- 22 — SSH (secure remote login)
+- 25 — SMTP (email sending)
+- 53 — DNS
+- 80 — HTTP
+- 443 — HTTPS
+- 3389 — RDP (Windows Remote Desktop, a favorite ransomware entry point)
+
+## Defensive building blocks
+- **Firewall** — allows or blocks traffic using rules.
+- **IDS / IPS** — detects (and optionally blocks) suspicious traffic.
+- **VPN** — encrypted tunnel across an untrusted network.
+- **Segmentation** — splitting a network into zones so an intruder can't roam freely.
+
+!! Rule of thumb: only expose the ports you truly need, and block everything else by default.
+`,[
+ Q('Which port does SSH use by default?',['21','22','80','443'],1,'SSH = 22. HTTP is 80 and HTTPS is 443.'),
+ Q('What is the main job of DNS?',['Encrypting web traffic','Translating domain names into IP addresses','Blocking malware','Assigning MAC addresses'],1,'DNS is the internet\'s phone book.'),
+ Q('Why is splitting a network into segments a good security practice?',['It makes the Wi-Fi faster','It limits how far an attacker can move after getting in','It removes the need for passwords','It replaces firewalls'],1,'Segmentation contains breaches and limits lateral movement.')
+ ]),
+
+ L('Cryptography Essentials',String.raw`
+Cryptography protects data using math. Three tools do most of the work.
+
+## 1. Symmetric encryption
+One **shared secret key** locks and unlocks the data. Fast, great for large amounts of data. Example: **AES**. Challenge: how do you share the key safely?
+
+## 2. Asymmetric encryption
+A **key pair**: a public key (share freely) and a private key (keep secret). Data encrypted with the public key can only be decrypted with the private key. Example: **RSA**, elliptic-curve crypto. Slower, so it is mostly used to exchange keys and prove identity.
+
+## 3. Hashing
+A hash function turns any input into a fixed-size fingerprint. It's **one-way**: you can't reverse it. Change one bit of input and the hash changes completely. Example: **SHA-256**. Use cases: verifying file integrity, storing passwords (with salt), digital signatures.
+
+[[code]]
+echo -n "hello" | sha256sum
+2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824
+[[/code]]
+
+## Putting it together: HTTPS
+When you visit a site over HTTPS, **TLS** uses certificates and asymmetric crypto to authenticate the server and agree on a key, then uses fast symmetric encryption for the session.
+
+## Golden rules
+- **Encryption** is reversible with a key. **Hashing** is not.
+- MD5 and SHA-1 are broken for security use. Use SHA-256 or better.
+- **Never invent your own cryptography.** Use well-tested libraries.
+`,[
+ Q('Which of these is a one-way function that cannot be reversed to recover the original input?',['AES encryption','Hashing','A VPN','Symmetric key exchange'],1,'Hashes are one-way fingerprints. Encryption is designed to be reversed with the key.'),
+ Q('With asymmetric encryption, how do you send someone a private message?',['Encrypt with your own private key','Encrypt with the recipient\'s public key','Encrypt with their password','Send it in a hash'],1,'Only the recipient\'s private key can decrypt what was encrypted with their public key.'),
+ Q('Which protocol secures the connection between your browser and an HTTPS website?',['FTP','TLS','Telnet','SNMP'],1,'TLS provides authentication, encryption and integrity for HTTPS.')
+ ]),
+
+ L('Web Application Security',String.raw`
+Most of what we do online happens in web apps, so they're a top target. The **OWASP Top 10** is the industry's list of the most critical web risks. Three to know first:
+
+## SQL injection (SQLi)
+The app builds a database query by gluing in user input. An attacker supplies input that changes the query's meaning.
+
+[[code]]
+-- Intended:  SELECT * FROM users WHERE name = 'alice' AND pass = '...';
+-- Attacker types:  ' OR '1'='1
+SELECT * FROM users WHERE name = '' OR '1'='1' -- ' AND pass = '...';
+[[/code]]
+
+**Fix:** use **parameterized queries / prepared statements** so input is always treated as data, never as code.
+
+## Cross-site scripting (XSS)
+Attacker-supplied JavaScript is stored or reflected in a page and runs in *other users'* browsers, stealing sessions or altering the page. **Fix:** encode output, validate input, and use a Content Security Policy (CSP).
+
+## Broken access control
+The app fails to check *who* is allowed to do *what*. Example: changing {{/invoice/1001}} to {{/invoice/1002}} in the URL and seeing someone else's invoice. **Fix:** check authorization on the server for every request.
+
+## General habits
+- Validate input on the server (client-side checks are only cosmetic).
+- Keep frameworks and libraries updated.
+- Use HTTPS everywhere and secure cookie flags.
+- Show generic error messages, with details only in logs.
+`,[
+ Q('What is the best primary defense against SQL injection?',['Hiding the login page','Parameterized queries (prepared statements)','Longer passwords','Using a bigger server'],1,'Parameterized queries keep input as data so it can never change the query\'s structure.'),
+ Q('In an XSS attack, where does the attacker\'s malicious script usually run?',['On the database server','In other users\' browsers','On the attacker\'s own router','In the DNS server'],1,'XSS turns the trusted site into a delivery vehicle for script that runs in the victim\'s browser.'),
+ Q('A user edits the ID in a URL and sees another customer\'s order. Which risk is this?',['Broken access control','SQL injection','Ransomware','Phishing'],0,'The server didn\'t verify that this user is allowed to see that record.')
+ ]),
+
+ L('Defense in Depth & Incident Response',String.raw`
+No single control is perfect. **Defense in depth** layers several controls so if one fails, others still protect you.
+
+## The layers
+- **Physical** — locks, badges, cameras
+- **Network** — firewalls, segmentation, IDS/IPS
+- **Host** — patching, endpoint protection, hardening
+- **Application** — secure coding, input validation
+- **Data** — encryption, backups, access control
+- **People** — training, policies, reporting culture
+
+## Logging & monitoring
+You can't respond to what you can't see. Collect logs from servers, firewalls and apps in one place. A **SIEM** (Security Information and Event Management) correlates them and raises alerts.
+
+## The incident response lifecycle (NIST)
+1. **Preparation** — plans, tools, training, contacts
+2. **Detection & analysis** — is it real? how big?
+3. **Containment, eradication & recovery** — isolate affected systems, remove the cause, restore from clean backups
+4. **Post-incident activity** — document what happened and learn from it ("lessons learned")
+
+!! When you suspect a compromised machine, **contain first**: disconnect it from the network but don't power it off if you can avoid it, since volatile memory can hold evidence. Then report to your security team.
+`,[
+ Q('What does "defense in depth" mean?',['One very strong firewall','Using multiple layers of controls so no single failure is fatal','Only defending the most valuable server','Hiding all systems from the internet'],1,'Layered controls provide resilience.'),
+ Q('You confirm a laptop is infected with malware. What\'s the most appropriate first technical step?',['Delete all logs','Contain it by isolating it from the network','Ignore it until Monday','Email the malware to coworkers'],1,'Containment stops the spread while the team investigates.'),
+ Q('What happens in the post-incident phase?',['Attackers are rewarded','The team documents lessons learned and improves defenses','All logs are erased','Nothing; the incident is over'],1,'Reviewing what happened prevents repeat incidents.')
+ ]),
+
+ L('FINAL TEST: Cybersecurity',String.raw`
+Time to check what you've learned across lectures 1–9 and the two labs.
+
+## Quick review
+- **CIA Triad:** confidentiality, integrity, availability
+- **Risk** = likelihood × impact; vulnerabilities vs threats vs exploits; threat actors and zero-days
+- **Malware** types, the 3-2-1 backup rule, phishing red flags, verify through a separate channel
+- **MFA** factors, hashing + salting, spraying vs credential stuffing
+- **Ports** (22, 53, 80, 443, 3389), TCP vs UDP, firewalls, segmentation
+- **Symmetric vs asymmetric vs hashing**, TLS, broken algorithms (MD5, SHA-1)
+- **SQLi, XSS, broken access control** and their fixes
+- **Defense in depth** and the incident-response lifecycle
+
+## Exam rules
+- 25 questions, **70% to pass** (18 or more correct).
+- Unlimited retries, and answer order is reshuffled each time.
+- Answer every question, then press **Grade exam**.
+`,[
+ Q('Encrypting a laptop\'s hard drive primarily protects which part of the CIA Triad?',['Confidentiality','Availability','Scalability','Latency'],0,'Encryption keeps data unreadable to anyone without the key.'),
+ Q('A server has an unpatched flaw (CVSS high) but is not reachable from the internet and holds no sensitive data. Using "risk = likelihood × impact", the risk is most likely…',['Lower, because both likelihood and impact are reduced','Maximum, because any flaw is critical','Zero, because it has a flaw','Unknown and can\'t be reasoned about'],0,'Context matters: low exposure and low impact reduce risk, though you should still patch.'),
+ Q('Malware that spreads between computers over a network with no user interaction is a…',['Worm','Trojan','Keylogger','Phishing kit'],0,'That is the defining behavior of a worm.'),
+ Q('Which is the strongest sign an email is a phishing attempt?',['It has your name in it','It demands urgent action and the sender domain is slightly misspelled','It is sent on a weekday','It is written in plain text'],1,'Urgency plus a lookalike domain are classic red flags.'),
+ Q('Why are passwords stored as salted hashes instead of encrypted text?',['Hashes are one-way and salts make identical passwords look different','Encrypted text is slower to display','Hashes can be decrypted by admins when needed','Salts make passwords shorter'],0,'Even if the database leaks, attackers can\'t simply reverse the hashes.'),
+ Q('Which TCP port is used by HTTPS by default?',['22','53','443','3389'],2,'HTTPS = 443.'),
+ Q('Which kind of cryptography uses a public key and a private key pair?',['Asymmetric','Symmetric','Hashing','Steganography'],0,'Asymmetric (public-key) cryptography uses a key pair.'),
+ Q('Which approach most effectively prevents SQL injection?',['Parameterized queries','Client-side JavaScript validation only','Hiding the database name','Using shorter queries'],0,'Parameterization separates code from data.'),
+ Q('Which tool collects and correlates logs from across an organization to raise alerts?',['SIEM','VPN','DNS','TLS'],0,'A SIEM centralizes and analyses security logs.'),
+ Q('During incident response, isolating infected machines from the network belongs to which phase?',['Preparation','Containment','Lessons learned','Detection'],1,'Containment limits the spread and damage.'),
+ Q('Hashing and digital signatures most directly support which pillar of the CIA Triad?',['Confidentiality','Integrity','Availability','Anonymity'],1,'They let you detect whether data was altered, which is integrity.'),
+ Q('Which threat actor is mainly motivated by a political or social cause?',['Hacktivist','Cybercriminal','Script kiddie','Insider'],0,'Hacktivists attack to make a statement or support a cause.'),
+ Q('A vulnerability that has no patch available yet is called a…',['CVE','Zero-day','Hotfix','Honeypot'],1,'Defenders have had "zero days" to fix it, so mitigation and monitoring matter extra.'),
+ Q('The 3-2-1 backup rule means…',['3 copies of data, on 2 different media types, with 1 copy offline or off-site','3 passwords, 2 admins, 1 firewall','3 backups a day for 2 weeks on 1 server','3 servers, 2 networks, 1 switch'],0,'Diversity and an offline copy protect you from ransomware and hardware failure.'),
+ Q('Which malware type gives an attacker remote control of an infected machine?',['Adware','Backdoor / RAT','Rainbow table','Hash collision'],1,'Remote-access trojans and backdoors let attackers run commands on the victim\'s system.'),
+ Q('Following an employee through a secured door without scanning a badge is called…',['Baiting','Pretexting','Tailgating','Whaling'],2,'Tailgating is a physical social-engineering technique.'),
+ Q('Which of these is "something you have"?',['A fingerprint','A hardware security key','A PIN','A mother\'s maiden name'],1,'A hardware key is a possession factor. A fingerprint is "something you are".'),
+ Q('Trying a few very common passwords against many different accounts is called…',['Password spraying','Brute-forcing one account','Salting','Key stretching'],0,'Spraying avoids lockouts by spreading attempts across many accounts.'),
+ Q('Which protocol is connectionless (no handshake) and commonly used for quick DNS queries?',['TCP','UDP','SSH','TLS'],1,'UDP trades reliability guarantees for speed and low overhead.'),
+ Q('Which default port does Windows Remote Desktop (RDP) use?',['3389','443','25','53'],0,'3389 is RDP, and exposing it to the internet is a common ransomware entry point.'),
+ Q('Which of these hash algorithms is considered broken and should not be used for security?',['SHA-256','SHA-512','MD5','SHA-3'],2,'MD5 (and SHA-1) have practical collision attacks.'),
+ Q('After a TLS handshake, why is symmetric encryption used for the actual session data?',['It is much faster than asymmetric encryption','It needs no keys','It cannot be attacked','It hides your IP address'],0,'Asymmetric crypto sets up the key; fast symmetric crypto does the bulk work.'),
+ Q('What is the correct fix for broken access control?',['Hide the URLs','Check authorization on the server for every request','Rely on client-side JavaScript checks','Use longer URLs'],1,'Authorization must be enforced server-side, since clients can be manipulated.'),
+ Q('Which is the first phase of the NIST incident response lifecycle?',['Containment','Preparation','Eradication','Lessons learned'],1,'Plans, tools, training and contacts must exist before an incident happens.'),
+ Q('Why avoid powering off a compromised machine right away, if possible?',['It voids the warranty','Volatile memory may contain evidence','It spreads the malware','Logs get encrypted on shutdown'],1,'Running memory can hold evidence such as active processes and network connections.')
+ ],true)
+ ],
+
+ labs:[
+  {t:'Phish Hunt: Inspect a Suspicious Email', after:4, mins:5, kind:'pick',
+   intro:String.raw`
+You are the help-desk analyst. A coworker forwarded this email and asked, "Is this real?" Inspect each part of the message the way you learned in the phishing lecture.
+
+## How it works
+- Click every part of the email you think is a **red flag**. Click again to unflag it.
+- Press **Check my answers** to see what you got right, plus an explanation for every item.
+- Score **6 of 8** or better to complete the lab.
+
+!! This is a safe simulation. No real emails, links or files are involved.
+`,
+   goal:'Flag every part of this email that looks suspicious. Leave the normal-looking parts alone.',
+   items:[
+    {k:'From',x:'"IT Support" <helpdesk@micros0ft-support.com>',bad:true,why:'The domain uses a zero instead of the letter "o" and isn\'t your company\'s real domain. Lookalike sender addresses are a classic phishing tell.'},
+    {k:'Subject',x:'URGENT: Your account will be deleted in 1 hour!',bad:true,why:'Manufactured urgency and threats push you to act before you think.'},
+    {k:'Greeting',x:'Dear Customer,',bad:true,why:'Real internal IT teams usually know your name. Generic greetings suggest a mass-mailed message.'},
+    {k:'Message',x:'We noticed unusual sign-in activity. Confirm your password now to keep your account.',bad:true,why:'Legitimate IT never asks you to confirm your password through an email link.'},
+    {k:'Link',x:'Verify now → http://micros0ft-login.example/verify',bad:true,why:'The destination is another lookalike domain and uses plain HTTP. Hovering over a link before clicking reveals this.'},
+    {k:'Attachment',x:'Invoice_2291.pdf.exe',bad:true,why:'A double extension hides the real type. A ".exe" is a program, not a PDF, and is likely malware.'},
+    {k:'Footer',x:'© 2026 Microsoft Corporation. All rights reserved.',bad:false,why:'Footers and logos are trivially copied, so they prove nothing either way. Judge the email by the other signals.'},
+    {k:'Sent',x:'Tuesday, 10:14 AM',bad:false,why:'A normal business-hours timestamp is not suspicious by itself. Don\'t flag things just because you can.'}
+   ],
+   wrap:'You just did what a real analyst does: checked the sender, the tone, the link, the ask and the attachment. When in doubt, verify through a separate, known channel and report it.'},
+
+  {t:'Firewall Triage: Close the Risky Ports', after:6, mins:6, kind:'pick',
+   intro:String.raw`
+A new web server was just launched and every service below is **reachable from the whole internet**. Using what you learned about ports and attack surface, decide which ones should NOT be exposed to the public.
+
+## How it works
+- Click each service that should be **blocked or restricted** from the public internet.
+- Leave the ones that a public website genuinely needs.
+- Press **Check my answers**. Score **6 of 8** or better to complete the lab.
+
+!! Remember the rule of thumb: expose only what you truly need and block everything else by default.
+`,
+   goal:'Flag every service that should NOT be reachable by anyone on the internet.',
+   items:[
+    {k:'443/tcp',x:'HTTPS: the public website',bad:false,why:'This is the whole point of the server, and it\'s encrypted. Keep it open.'},
+    {k:'80/tcp',x:'HTTP: redirects visitors to HTTPS',bad:false,why:'Needed so people who type the plain address get redirected to the secure site.'},
+    {k:'22/tcp',x:'SSH: open to everyone, password logins allowed',bad:true,why:'Open SSH with passwords invites brute-forcing. Restrict it to admin IPs or a VPN and use SSH keys.'},
+    {k:'3389/tcp',x:'RDP: Windows Remote Desktop',bad:true,why:'Exposed RDP is one of the most common ransomware entry points. Put it behind a VPN.'},
+    {k:'23/tcp',x:'Telnet: remote login',bad:true,why:'Telnet sends everything, including passwords, in plain text. Replace it with SSH.'},
+    {k:'21/tcp',x:'FTP: file transfers',bad:true,why:'FTP sends credentials unencrypted. Use SFTP or FTPS and don\'t expose it publicly unless needed.'},
+    {k:'3306/tcp',x:'MySQL database',bad:true,why:'Databases should only be reachable from the application server, never the whole internet.'},
+    {k:'8080/tcp',x:'Admin dashboard',bad:true,why:'Management interfaces are high-value targets. Restrict them to internal or VPN access.'}
+   ],
+   wrap:'You shrank the attack surface. This is exactly how a firewall rule review works: allow what is needed, restrict what is administrative, and block the rest.'}
+ ]
+},
+
+/* =========================== POWERSHELL =========================== */
+powershell:{
+ name:'PowerShell', glyph:'PS>', file:'powershell.ps1',
+ blurb:'Automate Windows (and beyond) with cmdlets, the object pipeline, scripting and security tasks.',
+ lectures:[
+
+ L('Meet PowerShell & Cmdlets',String.raw`
+**PowerShell** is Microsoft's automation shell and scripting language, built on .NET. It runs on Windows, Linux and macOS.
+
+## Two versions you'll see
+- **Windows PowerShell 5.1** — built into Windows; launched with {{powershell}}.
+- **PowerShell 7+** — modern, cross-platform; launched with {{pwsh}}.
+
+## Cmdlets: Verb-Noun
+Commands are called **cmdlets** and follow a predictable **Verb-Noun** pattern: {{Get-Process}}, {{Stop-Service}}, {{New-Item}}. Once you learn a few verbs (Get, Set, New, Remove, Start, Stop) you can guess commands.
+
+## Your three survival cmdlets
+[[code]]
+Get-Command -Verb Get          # discover commands
+Get-Help Get-Process -Examples # learn how a command works
+Get-Process                    # run it!
+[[/code]]
+
+## Good to know
+- PowerShell is **not case-sensitive**: {{get-process}} works.
+- **Aliases** are shortcuts: {{ls}}, {{dir}}, {{cd}} and {{cat}} all work, but write full names in scripts for readability.
+- Check your version any time:
+
+[[code]]
+$PSVersionTable.PSVersion
+[[/code]]
+
+!! Run {{Update-Help}} once from an elevated (administrator) window to download up-to-date help files.
+`,[
+ Q('What naming pattern do PowerShell cmdlets follow?',['Noun_Verb','Verb-Noun','verbNoun()','Noun.Verb'],1,'For example Get-Service or Stop-Process.'),
+ Q('Which cmdlet shows documentation and examples for a command?',['Get-Help','Show-Manual','Find-Docs','Get-Info'],0,'Get-Help (with -Examples) is the first place to look.'),
+ Q('Which cmdlet lists the commands available on your system?',['Get-Command','List-Cmdlets','Get-Verb-All','Show-Command-List'],0,'Get-Command discovers cmdlets, functions and aliases.')
+ ]),
+
+ L('Navigating the File System',String.raw`
+PowerShell treats many things like folders. Files, the registry and certificates are all reachable with the same commands.
+
+## Where am I, and what's here?
+[[code]]
+Get-Location                  # like pwd
+Set-Location C:\Users         # like cd
+Get-ChildItem                 # like ls / dir
+Get-ChildItem -Recurse -Filter *.log
+Get-ChildItem -Force          # include hidden files
+[[/code]]
+
+## Create, copy, move, delete
+[[code]]
+New-Item -ItemType Directory -Name Labs
+New-Item -ItemType File -Path .\Labs\notes.txt
+Copy-Item .\Labs\notes.txt .\Labs\backup.txt
+Move-Item .\Labs\backup.txt C:\Temp
+Remove-Item .\Labs\notes.txt
+[[/code]]
+
+## Reading and writing text
+[[code]]
+Set-Content .\Labs\hello.txt "Hello, PowerShell"
+Add-Content .\Labs\hello.txt "A second line"
+Get-Content .\Labs\hello.txt
+[[/code]]
+
+## Handy facts
+- {{.}} is the current folder and {{..}} is the parent folder.
+- The registry is a drive too: {{Set-Location HKLM:\SOFTWARE}}.
+- Add {{-WhatIf}} to many commands to preview what they would do without doing it.
+
+!! {{Remove-Item}} does not use the Recycle Bin. Try {{-WhatIf}} first.
+`,[
+ Q('Which cmdlet lists the files and folders in the current location?',['Get-ChildItem','Read-Folder','Show-Files','Get-Directory'],0,'Get-ChildItem (aliases: ls, dir, gci).'),
+ Q('Which command creates a new folder called Logs?',['New-Item -ItemType Directory -Name Logs','Make-Folder Logs','Create-Dir Logs','Set-Item Logs'],0,'New-Item with -ItemType Directory creates a folder.'),
+ Q('Which cmdlet reads the contents of a text file?',['Get-Content','Open-Text','Read-Item','Show-File'],0,'Get-Content outputs a file line by line.')
+ ]),
+
+ L('The Object Pipeline',String.raw`
+This is PowerShell's superpower. Traditional shells pass **text** between commands. PowerShell passes **objects**, which carry named properties and actions.
+
+## The pipeline
+The pipe {{|}} sends the output of one cmdlet into the next.
+
+[[code]]
+Get-Process | Select-Object Name, Id, CPU
+Get-Service | Out-File services.txt
+[[/code]]
+
+## Discover what an object contains
+{{Get-Member}} shows an object's properties and methods:
+
+[[code]]
+Get-Process | Get-Member
+(Get-Process -Name notepad).Id        # dot notation reads a property
+[[/code]]
+
+## Formatting comes last
+{{Format-Table}} and {{Format-List}} produce *display* objects meant for the screen only. If you pipe them onward, later cmdlets won't see your original data. Put them at the **end** of the pipeline.
+
+[[code]]
+Get-Service | Sort-Object Status | Format-Table Name, Status -AutoSize
+[[/code]]
+
+## Exporting results
+[[code]]
+Get-Process | Select-Object Name, Id | Export-Csv procs.csv -NoTypeInformation
+[[/code]]
+`,[
+ Q('What does the PowerShell pipeline pass from one cmdlet to the next?',['Plain text only','Objects','Only numbers','Files on disk'],1,'Objects keep their properties, so you can filter and sort without parsing text.'),
+ Q('What does Get-Member show?',['Group memberships of users','The properties and methods of an object','Installed memory modules','Running services only'],1,'Pipe any object to Get-Member to see what you can do with it.'),
+ Q('Why should Format-Table / Format-List be placed at the end of a pipeline?',['They are slow','They output formatting objects that later cmdlets can\'t use as the original data','They delete the data','They only work on text files'],1,'Formatting is for display, so do it last.')
+ ]),
+
+ L('Filtering, Sorting & Selecting',String.raw`
+Once you can pipe objects, you can reshape them.
+
+## The big four
+- **Where-Object** — keep only objects that match a condition.
+- **Select-Object** — pick properties or the first/last few objects.
+- **Sort-Object** — order the results.
+- **Measure-Object** — count, sum, average.
+
+## A complete example
+[[code]]
+Get-Process |
+  Where-Object { $_.WorkingSet -gt 100MB } |
+  Sort-Object WorkingSet -Descending |
+  Select-Object -First 5 Name, Id, WorkingSet
+[[/code]]
+
+{{$_}} (also {{$PSItem}}) means "the current object in the pipeline". Inside the script block you can read its properties.
+
+## More recipes
+[[code]]
+Get-Service | Where-Object Status -eq 'Running'      # simplified syntax
+Get-ChildItem C:\Windows -File | Measure-Object Length -Sum
+Get-Process | Group-Object Company | Sort-Object Count -Descending
+[[/code]]
+
+## Performance tip
+"Filter left": use a command's own parameters ({{-Filter}}, {{-Name}}) when available, since that filters at the source before the pipeline moves any data.
+
+!! Comparison operators look different from other languages: {{-eq}}, {{-ne}}, {{-gt}}, {{-lt}}. You'll study them in lecture 6.
+`,[
+ Q('Inside a Where-Object script block, what does $_ represent?',['The previous command','The current object in the pipeline','An empty variable','The computer name'],1,'$_ is the object currently being processed.'),
+ Q('Which cmdlet orders objects by a property, for example largest first?',['Sort-Object -Descending','Order-Object','Rank-Item','Arrange-Object'],0,'Sort-Object with -Descending gives largest first.'),
+ Q('What does the operator -gt mean?',['Get','Greater than','Group together','Go to'],1,'-gt is "greater than", -lt is "less than".')
+ ]),
+
+ L('Variables, Arrays & Hashtables',String.raw`
+## Variables
+Variables start with {{$}}. Types are inferred, but you can force one.
+
+[[code]]
+$name = "Ana"
+[int]$age = 30
+$true; $false; $null           # built-in values
+$env:USERNAME                  # environment variable
+[[/code]]
+
+## Quotes matter
+- **Double quotes** expand variables: {{"Hello $name"}}
+- **Single quotes** are literal: {{'Hello $name'}} prints exactly that.
+- To use a property inside a string, wrap it: {{"PID is $($proc.Id)"}}
+
+## Arrays
+[[code]]
+$colors = @("red", "green", "blue")
+$colors[0]          # red   (indexes start at 0)
+$colors.Count       # 3
+$colors += "pink"   # add an item
+[[/code]]
+
+## Hashtables (key/value pairs)
+[[code]]
+$user = @{ Name = "Ana"; Role = "Analyst"; Level = 3 }
+$user.Name              # Ana
+$user["Role"]           # Analyst
+$user.Level = 4         # update
+[[/code]]
+
+## Useful extras
+- {{$PSVersionTable}}, {{$HOME}} and {{$PWD}} are built-in variables.
+- Wrap a command in a variable to save its output: {{$procs = Get-Process}}.
+`,[
+ Q('Every PowerShell variable name begins with which character?',['@','$','#','%'],1,'For example $name or $count.'),
+ Q('What is the difference between "Hi $name" and \'Hi $name\'?',['No difference','Double quotes expand the variable; single quotes print it literally','Single quotes expand; double quotes do not','Only double quotes are allowed'],1,'Use double quotes when you want variable expansion.'),
+ Q('Which syntax creates a hashtable?',['@{ Name = "Ana" }','[ Name: "Ana" ]','( Name => "Ana" )','<Name>Ana</Name>'],0,'@{ key = value } creates a hashtable.')
+ ]),
+
+ L('Operators & Conditionals',String.raw`
+## Comparison operators
+PowerShell uses words instead of symbols.
+
+- {{-eq}} equal, {{-ne}} not equal
+- {{-gt}} / {{-ge}} greater than / greater or equal
+- {{-lt}} / {{-le}} less than / less or equal
+- {{-like}} wildcard match ({{*}} and {{?}})
+- {{-match}} regular-expression match
+- {{-contains}} collection contains value, {{-in}} value is in collection
+- {{-and}}, {{-or}}, {{-not}} combine conditions
+
+Comparisons are **case-insensitive** by default. Prefix with c to make them case-sensitive ({{-ceq}}).
+
+[[code]]
+"Hello" -eq "HELLO"        # True
+"report.txt" -like "*.txt"  # True
+5 -gt 3 -and 2 -lt 1        # False
+[[/code]]
+
+## if / elseif / else
+[[code]]
+$free = (Get-PSDrive C).Free / 1GB
+if ($free -lt 10) {
+    Write-Output "Low disk space!"
+} elseif ($free -lt 50) {
+    Write-Output "Disk space OK"
+} else {
+    Write-Output "Plenty of space"
+}
+[[/code]]
+
+## switch
+[[code]]
+switch ($role) {
+    "admin" { "Full access" }
+    "user"  { "Limited access" }
+    default { "No access" }
+}
+[[/code]]
+
+!! A single {{=}} assigns a value. To compare, always use {{-eq}}.
+`,[
+ Q('Which operator matches a string using wildcards such as *.txt?',['-like','-eq','-in','-not'],0,'-like supports * and ? wildcards.'),
+ Q('What does "Hello" -eq "HELLO" return by default?',['True','False','Error','Null'],0,'Comparisons are case-insensitive unless you use -ceq.'),
+ Q('Which keyword gives you the fallback branch when an if condition is not met?',['else','otherwise','default-if','catch'],0,'if / elseif / else. (default is used in switch.)')
+ ]),
+
+ L('Loops',String.raw`
+Loops let you repeat work, which is the heart of automation.
+
+## foreach (statement)
+Best for looping over a collection you already have.
+[[code]]
+$servers = "web01", "web02", "db01"
+foreach ($s in $servers) {
+    Write-Output "Checking $s..."
+}
+[[/code]]
+
+## ForEach-Object (pipeline)
+Handles objects as they stream through the pipeline; {{$_}} is the current one.
+[[code]]
+Get-ChildItem *.log | ForEach-Object { $_.Name.ToUpper() }
+[[/code]]
+
+## for
+Use when you need a counter.
+[[code]]
+for ($i = 0; $i -lt 3; $i++) {
+    "Round $i"       # prints Round 0, Round 1, Round 2
+}
+[[/code]]
+
+## while / do-until
+[[code]]
+$tries = 0
+while ($tries -lt 3) {
+    $tries++
+    "Attempt $tries"
+}
+[[/code]]
+
+## Control keywords
+- {{break}} exits the loop immediately.
+- {{continue}} skips to the next iteration.
+
+!! Always make sure a while loop can end. If you create an endless loop, press Ctrl+C to stop it.
+`,[
+ Q('Which loop is best for working through every item in a collection you already have in a variable?',['foreach','goto','repeat','until-all'],0,'foreach ($item in $collection) { ... }'),
+ Q('How many times does for ($i = 0; $i -lt 3; $i++) { ... } run its body?',['2','3','4','Forever'],1,'i = 0, 1, 2 → three iterations.'),
+ Q('Inside ForEach-Object, how do you refer to the current item?',['$_','$@','$item$','$this-object'],0,'$_ (or $PSItem) is the current pipeline object.')
+ ]),
+
+ L('Functions, Scripts & Error Handling',String.raw`
+## Functions
+[[code]]
+function Get-Greeting {
+    param(
+        [string]$Name = "World"
+    )
+    "Hello, $Name!"
+}
+Get-Greeting -Name "Ana"
+[[/code]]
+
+Use Verb-Noun names and a {{param()}} block so your function works just like a built-in cmdlet.
+
+## Scripts
+Save commands in a file ending in **.ps1** and run it from its folder:
+[[code]]
+.\cleanup.ps1
+[[/code]]
+
+By default, Windows may block scripts. The **execution policy** controls which scripts may run:
+[[code]]
+Get-ExecutionPolicy
+Set-ExecutionPolicy RemoteSigned -Scope CurrentUser
+[[/code]]
+
+!! The execution policy is a safety feature that prevents accidents, not a hard security boundary. Never run scripts you don't understand.
+
+## Handling errors
+Many cmdlet errors are *non-terminating*, so a catch block won't see them unless you add {{-ErrorAction Stop}}.
+[[code]]
+try {
+    Get-Content C:\missing.txt -ErrorAction Stop
+}
+catch {
+    Write-Warning "Problem: $($_.Exception.Message)"
+}
+finally {
+    Write-Output "Done."
+}
+[[/code]]
+
+## Output tips
+- {{Write-Output}} sends data down the pipeline.
+- {{Write-Host}} only prints to the screen.
+- Lines beginning with {{#}} are comments. Use them generously.
+`,[
+ Q('What file extension do PowerShell scripts use?',['.ps1','.psh','.bat','.sh'],0,'.ps1 files are PowerShell scripts.'),
+ Q('Why add -ErrorAction Stop to a command inside try { }?',['To make it run faster','To turn non-terminating errors into terminating ones so catch can handle them','To hide all output','To skip the finally block'],1,'Without it, many errors don\'t trigger the catch block.'),
+ Q('What is PowerShell\'s execution policy?',['A firewall that blocks malware','A safety setting that controls which scripts run, though it isn\'t a true security boundary','A list of banned cmdlets','The time limit for scripts'],1,'It helps prevent accidental script execution but can be bypassed, so it isn\'t protection against a determined attacker.')
+ ]),
+
+ L('Admin & Security Tasks',String.raw`
+PowerShell is a favorite tool for system administrators, defenders and attackers alike. Here are core tasks for defenders. (Some commands need an elevated "Run as administrator" window.)
+
+## Processes and services
+[[code]]
+Get-Process | Sort-Object CPU -Descending | Select-Object -First 10
+Stop-Process -Name notepad
+Get-Service | Where-Object Status -eq 'Running'
+Restart-Service -Name Spooler
+[[/code]]
+
+## Network connections
+[[code]]
+Get-NetTCPConnection -State Established |
+  Select-Object LocalPort, RemoteAddress, RemotePort, OwningProcess
+[[/code]]
+Match {{OwningProcess}} to {{Get-Process -Id <PID>}} to see which program is talking to the network.
+
+## Verify file integrity
+[[code]]
+Get-FileHash .\installer.exe -Algorithm SHA256
+[[/code]]
+Compare the result to the hash published by the vendor. A mismatch means the file changed.
+
+## Read security logs
+Event ID **4625** is a failed logon; **4624** is a successful one.
+[[code]]
+Get-WinEvent -FilterHashtable @{ LogName='Security'; Id=4625 } -MaxEvents 20
+[[/code]]
+
+## Users and persistence
+[[code]]
+Get-LocalUser
+Get-LocalGroupMember -Group "Administrators"
+Get-ScheduledTask | Where-Object State -ne 'Disabled'
+[[/code]]
+
+## Save a report
+[[code]]
+Get-Service | Export-Csv services-report.csv -NoTypeInformation
+[[/code]]
+
+!! Many repeated 4625 events from the same source in a short time can indicate a brute-force or password-spraying attempt.
+`,[
+ Q('Which Windows Security event ID represents a failed logon?',['4624','4625','4688','7045'],1,'4625 = failed logon, 4624 = successful logon.'),
+ Q('What is Get-FileHash used for?',['Compressing files','Verifying file integrity by comparing hashes','Deleting duplicates','Encrypting folders'],1,'Matching a published hash shows the file hasn\'t been tampered with.'),
+ Q('What does Get-NetTCPConnection show?',['Wi-Fi passwords','Active TCP connections and ports','Open email','Installed programs'],1,'It\'s a great way to see which processes are talking to the network.')
+ ]),
+
+ L('FINAL TEST: PowerShell',String.raw`
+Time to prove your skills across lectures 1–9 and the two labs.
+
+## Quick review
+- **Verb-Noun** cmdlets, {{Get-Help}}, {{Get-Command}}, {{-WhatIf}}
+- File system: {{Get-ChildItem}}, {{New-Item}}, {{Get-Content}}
+- **Object pipeline**, {{Get-Member}}, format last
+- {{Where-Object}}, {{Sort-Object}}, {{Select-Object}}, {{Measure-Object}}, {{$_}}
+- Variables, arrays, hashtables, quote types
+- Operators ({{-eq}}, {{-ne}}, {{-like}}), if/else, switch
+- Loops: foreach, for, while, ForEach-Object, {{break}}
+- Functions, .ps1 scripts, try/catch, {{-ErrorAction Stop}}, execution policy
+- Admin & security cmdlets, event ID 4625, {{Get-FileHash}}
+
+## Exam rules
+- 25 questions, **70% to pass** (18 or more correct).
+- Unlimited retries, and answer order is reshuffled each time.
+`,[
+ Q('Which of these cmdlet names follows PowerShell\'s naming convention?',['Get-Service','Service-Get','GetService','service.get'],0,'Verb-Noun, with an approved verb such as Get.'),
+ Q('Which cmdlet reveals the properties and methods of objects in the pipeline?',['Get-Member','Show-Properties','Get-Detail','Inspect-Object'],0,'Pipe objects to Get-Member to discover what they contain.'),
+ Q('What does Get-Service | Where-Object Status -eq "Running" return?',['Only services that are currently running','All services','Only stopped services','Nothing'],0,'The filter keeps objects whose Status property equals Running.'),
+ Q('Given $names = @("Ana","Bo","Cy"), what does $names[1] return?',['Ana','Bo','Cy','An error'],1,'Array indexes start at 0, so index 1 is the second item.'),
+ Q('Which operator would you use to test whether a filename matches *.log?',['-like','-gt','-and','-in'],0,'-like supports wildcards.'),
+ Q('How many times does for ($i = 1; $i -le 5; $i++) run?',['4','5','6','Infinite'],1,'i takes the values 1, 2, 3, 4 and 5.'),
+ Q('Why do you add -ErrorAction Stop inside a try block?',['So non-terminating errors trigger catch','To speed up the command','To suppress all output','To enable admin mode'],0,'It converts non-terminating errors into terminating ones.'),
+ Q('Which Windows event ID records a failed logon?',['4625','4624','1102','7036'],0,'Event ID 4625 is an account failed to log on.'),
+ Q('What is the purpose of Get-FileHash?',['Verify a file\'s integrity','Delete a file','Rename a file','Open a file'],0,'Compare the hash to a trusted value to detect changes.'),
+ Q('Why should Format-Table be placed at the end of a pipeline?',['It outputs display-only objects not suited for further processing','It needs admin rights','It is the only cmdlet that can sort','It deletes properties at the start'],0,'Format-* cmdlets prepare data for the screen.'),
+ Q('Which of these is a built-in alias for Get-ChildItem?',['dir','kill','show','findall'],0,'dir and ls are aliases for Get-ChildItem. (kill is an alias for Stop-Process.)'),
+ Q('Which parameter previews what a command would do without actually doing it?',['-Preview','-WhatIf','-DryRun','-Test'],1,'-WhatIf is supported by many cmdlets that change things, such as Remove-Item.'),
+ Q('What does Get-Process | Select-Object -First 5 return?',['The five most recent errors','Only the first five process objects','Five random processes','The first five properties of every process'],1,'-First limits the number of objects, not properties.'),
+ Q('Which operator means "not equal"?',['-ne','-neq','!=','-not'],0,'-eq / -ne are equal / not equal.'),
+ Q('How do you add "pink" to the existing array $colors?',['$colors += "pink"','$colors.Add = "pink"','$colors <- "pink"','add $colors "pink"'],0,'The += operator appends an item (creating a new array behind the scenes).'),
+ Q('What does $env:USERNAME return?',['The PowerShell version','A list of all local users','The current user\'s name, read from an environment variable','The computer\'s IP address'],2,'$env: gives access to environment variables.'),
+ Q('Which keyword exits a loop immediately?',['stop','break','exit-loop','return-all'],1,'break exits the loop; continue skips to the next iteration.'),
+ Q('Which cmdlet counts, sums or averages objects?',['Measure-Object','Count-Item','Sum-Object','Get-Total'],0,'Measure-Object can count items or total a numeric property.'),
+ Q('Which cmdlet saves objects to a CSV file?',['Out-Csv','Save-Csv','Export-Csv','Write-Csv'],2,'Export-Csv turns objects into rows in a CSV file.'),
+ Q('Which block defines a function\'s parameters?',['args{}','param()','input[]','define()'],1,'A param() block gives your function named, typed parameters like a real cmdlet.'),
+ Q('Which command shows the version of PowerShell you are running?',['$PSVersionTable.PSVersion','Get-Version','Show-PS','$Version.Get()'],0,'$PSVersionTable is an automatic variable that holds version details.'),
+ Q('Which cmdlet lists scheduled tasks, a common place to look for persistence?',['Get-ScheduledTask','Get-Cron','List-Tasks','Show-Jobs'],0,'Attackers often use scheduled tasks to survive a reboot.'),
+ Q('Which statement about the execution policy is accurate?',['It is a safety feature, not a true security boundary','It encrypts scripts','It is a strong barrier against attackers','It only affects .exe files'],0,'It helps prevent accidents but can be bypassed.'),
+ Q('Which cmdlet stops a Windows service?',['Stop-Service','End-Service','Kill-Service','Halt-Process'],0,'Stop-Service is the Verb-Noun cmdlet for stopping services.'),
+ Q('What is the difference between Write-Output and Write-Host?',['Write-Output sends data down the pipeline; Write-Host only prints to the screen','They are identical','Write-Host sends data down the pipeline; Write-Output only prints','Write-Output deletes data'],0,'Use Write-Output for data you may want to process further.')
+ ],true)
+ ],
+
+ labs:[
+  {t:'Lab 1: Your First Commands', after:4, mins:7, kind:'term',
+   p:String.raw`PS C:\Users\student> `,
+   intro:String.raw`
+Practice the essentials: version check, help, listing processes, the pipeline and creating a folder. You'll type real PowerShell commands into a **simulated terminal**. Nothing here touches your computer.
+
+## How it works
+- Read the step, then type the command and press **Enter**.
+- Stuck? Press the **hint** button once for a nudge and again to reveal the answer.
+- Type {{clear}} to wipe the screen. Commands are not case-sensitive.
+
+!! When you're ready, repeat these same commands in a real PowerShell window. Everything here works the same way.
+`,
+   steps:[
+    {task:'Find out which **version** of PowerShell you are running. (It is stored in an automatic variable that starts with {{$PS}}.)',
+     hint:'The variable is called PSVersionTable, and the version is its PSVersion property.',
+     ans:'$PSVersionTable.PSVersion', accept:/^\$PSVersionTable(\.PSVersion)?$/i,
+     out:String.raw`Major  Minor  Patch  PreReleaseLabel BuildLabel
+-----  -----  -----  --------------- ----------
+7      4      1`,
+     learn:'Variables start with {{$}}, and the dot reads a property of an object.'},
+    {task:'Ask PowerShell for **help** on the {{Get-Process}} cmdlet.',
+     hint:'Use Get-Help followed by the cmdlet name.',
+     ans:'Get-Help Get-Process', accept:/^(get-help|help|man)\s+get-process(\s+-examples)?$/i,
+     out:String.raw`NAME
+    Get-Process
+
+SYNOPSIS
+    Gets the processes that are running on the local computer.
+
+SYNTAX
+    Get-Process [[-Name] <String[]>] [<CommonParameters>]`,
+     learn:'Get-Help is your best friend. Add {{-Examples}} to see real usage samples.'},
+    {task:'List the **running processes**.',
+     hint:'The cmdlet follows Verb-Noun: Get + Process.',
+     ans:'Get-Process', accept:/^(get-process|gps|ps)$/i,
+     out:String.raw` NPM(K)  PM(M)   WS(M)   CPU(s)     Id  ProcessName
+ ------  -----   -----   ------     --  -----------
+     38  210.4   301.2   412.50   4120  chrome
+     21   98.7   140.3   180.22   2884  Code
+     14    5.1    18.9     1.10   1042  notepad
+     60   44.0   120.5    95.31    788  explorer`,
+     learn:'Each row is an **object** with properties such as Id, CPU and ProcessName.'},
+    {task:'Use the **pipeline**: sort the processes by {{CPU}} from highest to lowest, then keep only the **first 3**.',
+     hint:'Get-Process | Sort-Object ... | Select-Object -First ...',
+     ans:'Get-Process | Sort-Object CPU -Descending | Select-Object -First 3',
+     accept:/^(get-process|gps|ps)\s*\|\s*sort(-object)?\s+(?=.*\bcpu\b)(?=.*-desc\w*).*\|\s*select(-object)?\s+-first\s+3$/i,
+     out:String.raw` NPM(K)  PM(M)   WS(M)   CPU(s)     Id  ProcessName
+ ------  -----   -----   ------     --  -----------
+     38  210.4   301.2   412.50   4120  chrome
+     21   98.7   140.3   180.22   2884  Code
+     60   44.0   120.5    95.31    788  explorer`,
+     learn:'The pipe {{|}} passes **objects** from one cmdlet to the next. Sort-Object ordered them and Select-Object trimmed the list.'},
+    {task:'Create a new **directory** named {{Labs}} using a cmdlet.',
+     hint:'New-Item needs -ItemType Directory and a name.',
+     ans:'New-Item -ItemType Directory -Name Labs',
+     accept:/^(new-item|ni)\s+(?=.*-itemtype\s+(directory|dir)\b)(?=.*\blabs\b).*$|^(mkdir|md)\s+labs$/i,
+     out:String.raw`    Directory: C:\Users\student
+
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d----           12/2/2026  9:14 AM                Labs`,
+     learn:'{{New-Item}} creates files and folders. The Mode column starting with {{d}} means directory.'},
+    {task:'List only the **running services** by piping {{Get-Service}} into {{Where-Object}} and testing that {{Status}} is equal to {{Running}}.',
+     hint:'Where-Object Status -eq "Running" (the -eq operator means "equals").',
+     ans:'Get-Service | Where-Object Status -eq "Running"',
+     accept:/^get-service\s*\|\s*where(-object)?\s+(status\s+-eq\s+["']?running["']?|\{\s*\$_\.status\s+-eq\s+["']running["']\s*\})$/i,
+     out:String.raw`Status   Name               DisplayName
+------   ----               -----------
+Running  Dnscache           DNS Client
+Running  EventLog           Windows Event Log
+Running  Spooler            Print Spooler
+Running  WinDefend          Microsoft Defender Antivirus Service`,
+     learn:'Where-Object filters objects by a condition. You will use this pattern constantly.'}
+   ],
+   wrap:'You used version info, help, the pipeline, Sort/Select/Where and New-Item, which covers the core PowerShell workflow.'},
+
+  {t:'Lab 2: Variables, Loops & Logic', after:7, mins:8, kind:'term',
+   p:String.raw`PS C:\Users\student> `,
+   intro:String.raw`
+Now write tiny pieces of real PowerShell code: a variable, a string, an array, a loop, a hashtable and an {{if}} statement, all in a **simulated terminal**.
+
+## How it works
+- Type each snippet exactly as the step describes and press **Enter**.
+- Use the hint button if you get stuck. It shows a hint first, then the answer.
+- Variables you create in earlier steps are assumed to exist in later steps.
+
+!! Remember: double quotes expand variables ({{"Hi $name"}}). Single quotes do not.
+`,
+   steps:[
+    {task:'Create a variable called {{$name}} that holds the text {{Ana}}.',
+     hint:'Variables use $ and = for assignment. Put the text in quotes.',
+     ans:'$name = "Ana"', accept:/^\$name\s*=\s*["']Ana["']$/i, out:'',
+     learn:'No output means success. Assignment stores the value for later.'},
+    {task:'Print exactly {{Hello Ana}} by using your variable inside a **double-quoted** string: {{"Hello ..."}}.',
+     hint:'"Hello $name" with double quotes expands the variable.',
+     ans:'"Hello $name"', accept:/^(write-output\s+|write-host\s+|echo\s+)?"hello \$name"$/i, out:'Hello Ana',
+     learn:'Double quotes expand variables. Single quotes would have printed the literal text {{Hello $name}}.'},
+    {task:'Create an **array** called {{$colors}} containing {{red}}, {{green}} and {{blue}}.',
+     hint:'Use @( ) with comma-separated quoted items.',
+     ans:'$colors = @("red","green","blue")', accept:/^\$colors\s*=\s*(@\(\s*)?["']red["']\s*,\s*["']green["']\s*,\s*["']blue["']\s*\)?$/i, out:'',
+     learn:'Arrays hold ordered items. The first one is {{$colors[0]}} because indexes start at 0.'},
+    {task:'Loop over {{$colors}} with a **foreach** and print {{Color: <item>}} for each one. Use {{$c}} as the loop variable.',
+     hint:'foreach ($c in $colors) { "Color: $c" }',
+     ans:'foreach ($c in $colors) { "Color: $c" }',
+     accept:/^foreach\s*\(\s*\$(\w+)\s+in\s+\$colors\s*\)\s*\{\s*(write-output\s+|write-host\s+)?"color:\s*\$\1"\s*\}$/i,
+     out:'Color: red\nColor: green\nColor: blue',
+     learn:'foreach runs the block once per item, and the loop variable holds the current one.'},
+    {task:'Create a **hashtable** called {{$user}} with {{Name = "Ana"}} and {{Role = "Analyst"}}.',
+     hint:'@{ Key = "value"; Key2 = "value" } (separate pairs with a semicolon).',
+     ans:'$user = @{ Name = "Ana"; Role = "Analyst" }',
+     accept:/^\$user\s*=\s*@\{\s*(?=.*\bname\s*=\s*["']Ana["'])(?=.*\brole\s*=\s*["']Analyst["']).*\}$/i, out:'',
+     learn:'Hashtables store key/value pairs, like a mini lookup table.'},
+    {task:'Read the **Role** value from {{$user}}.',
+     hint:'Use dot notation: $user.Role',
+     ans:'$user.Role', accept:/^\$user(\.role|\[["']role["']\])$/i, out:'Analyst',
+     learn:'Dot notation (or {{$user["Role"]}}) reads a value by its key.'},
+    {task:'Write an **if** statement that prints {{big}} when {{10}} is greater than {{5}}. Use the right comparison operator.',
+     hint:'PowerShell uses -gt for "greater than": if (10 -gt 5) { "big" }',
+     ans:'if (10 -gt 5) { "big" }',
+     accept:/^if\s*\(\s*10\s+-gt\s+5\s*\)\s*\{\s*(write-output\s+|write-host\s+)?["']big["']\s*\}$/i, out:'big',
+     learn:'PowerShell comparison operators are words: {{-gt}}, {{-lt}}, {{-eq}}, {{-ne}}. A single {{=}} assigns.'}
+   ],
+   wrap:'You wrote a variable, string expansion, an array, a foreach loop, a hashtable and a conditional. These are the building blocks of every PowerShell script.'}
+ ]
+},
+
+/* =========================== LINUX =========================== */
+linux:{
+ name:'Linux', glyph:'$', file:'linux.sh',
+ blurb:'Command line, permissions, processes, networking and Bash scripting on the OS that runs the internet.',
+ lectures:[
+
+ L('What Is Linux?',String.raw`
+**Linux** is a free, open-source operating system family that powers most web servers, cloud platforms, Android phones and supercomputers, and it's a staple of security work.
+
+## The pieces
+- **Kernel** — the core that manages hardware, memory and processes.
+- **Distribution (distro)** — the kernel plus software and a package manager: Ubuntu, Debian, Fedora, Kali (security testing), and many more.
+- **Shell** — the program that reads your commands. The most common is **Bash**.
+
+## The filesystem layout
+Everything hangs from one root directory, {{/}}. There are no drive letters.
+
+- {{/home}} — users' personal files
+- {{/etc}} — system configuration
+- {{/var/log}} — logs
+- {{/bin}}, {{/usr}} — programs
+- {{/tmp}} — temporary files
+- {{/dev}} — devices, represented as files
+- {{/root}} — the administrator's home
+
+## Three first commands
+[[code]]
+whoami          # who am I logged in as?
+uname -a        # system and kernel information
+man ls          # manual page for the ls command (press q to quit)
+[[/code]]
+
+## Remember
+- Linux is **case-sensitive**: {{Notes.txt}} and {{notes.txt}} are different files.
+- "Everything is a file" — even devices and processes appear as files.
+- Add {{--help}} to most commands for a quick summary.
+`,[
+ Q('Where are system-wide configuration files typically stored?',['/etc','/tmp','/dev','/home'],0,'/etc holds configuration. /var/log holds logs.'),
+ Q('What is the kernel?',['A text editor','The core of the OS that manages hardware and processes','A type of virus','A web browser'],1,'Distributions bundle the kernel with other software.'),
+ Q('Which command opens the manual page for a command?',['man','guide','manual-open','what'],0,'man ls shows the manual for ls.')
+ ]),
+
+ L('Navigating the Filesystem',String.raw`
+## Where am I, what's here?
+[[code]]
+pwd              # print working directory
+ls               # list files
+ls -l            # long format (permissions, owner, size, date)
+ls -la           # include hidden files (names starting with .)
+ls -lh           # human-readable sizes
+[[/code]]
+
+## Moving around
+[[code]]
+cd /var/log      # absolute path (starts with /)
+cd ..            # up one level
+cd projects/app  # relative path (from where you are)
+cd ~             # your home directory (also just: cd)
+cd -             # back to the previous directory
+[[/code]]
+
+## Absolute vs relative paths
+- **Absolute:** starts at {{/}} and works from anywhere ({{/etc/hosts}}).
+- **Relative:** starts from your current directory ({{./notes.txt}}, {{../backup}}).
+
+## Time-savers
+- **Tab** auto-completes names. Press it twice to see options.
+- **Up arrow** recalls previous commands. **Ctrl+R** searches history.
+- **Ctrl+C** cancels a running command. {{clear}} cleans the screen.
+- {{tree}} shows a folder structure (may need installing).
+
+!! Files starting with a dot (like {{.bashrc}}) are hidden. Use {{ls -a}} to see them. Attackers and configs often hide there.
+`,[
+ Q('What does cd .. do?',['Moves up one directory','Moves to your home directory','Deletes the current directory','Lists hidden files'],0,'.. means the parent directory.'),
+ Q('Which command shows hidden files too?',['ls -a','ls -h','ls -r','ls --none'],0,'-a lists all, including names that start with a dot.'),
+ Q('What does ~ stand for in a path?',['The root directory','Your home directory','The previous directory','The temp folder'],1,'cd ~ takes you home.')
+ ]),
+
+ L('Working with Files & Directories',String.raw`
+## Create
+[[code]]
+touch notes.txt            # create an empty file (or update its timestamp)
+mkdir projects             # create a directory
+mkdir -p lab/week1/data    # create nested directories at once
+[[/code]]
+
+## Copy, move, rename
+[[code]]
+cp notes.txt backup.txt    # copy
+cp -r projects projects2   # copy a directory recursively
+mv notes.txt ideas.txt     # rename (mv is also "move")
+mv ideas.txt projects/     # move into a folder
+[[/code]]
+
+## Delete
+[[code]]
+rm old.txt
+rm -r olddir               # delete a directory and everything in it
+[[/code]]
+
+!! There is no Recycle Bin on the command line. {{rm}} is permanent. Double-check paths before pressing Enter, especially with {{-r}}.
+
+## Look inside files
+[[code]]
+cat notes.txt              # print the whole file
+less bigfile.log           # scroll page by page (q to quit)
+head -n 5 file.txt         # first 5 lines
+tail -n 20 file.txt        # last 20 lines
+tail -f /var/log/syslog    # follow new lines live (Ctrl+C to stop)
+[[/code]]
+
+## Find things
+[[code]]
+find /home -name "*.txt"   # search by name
+file mystery.bin           # what type of file is this?
+[[/code]]
+
+The wildcard {{*}} matches anything: {{rm *.tmp}} deletes every .tmp file in the folder.
+`,[
+ Q('Which command renames a file?',['mv','rn','ren','rename-file'],0,'mv old new renames. It also moves files.'),
+ Q('What does tail -f /var/log/syslog do?',['Deletes the log','Shows the log file followed live as new lines are written','Sorts the log','Compresses the log'],1,'-f means follow, which is handy for watching logs in real time.'),
+ Q('What does rm -r mydir do?',['Renames mydir','Recursively and permanently deletes mydir and its contents','Moves mydir to the trash','Makes mydir read-only'],1,'There is no undo, so be careful.')
+ ]),
+
+ L('Permissions & Ownership',String.raw`
+Linux decides who can do what with **permissions**. Look at a long listing:
+
+[[code]]
+$ ls -l report.sh
+-rwxr-xr-- 1 alice staff 220 Jan 10 09:00 report.sh
+[[/code]]
+
+## Reading -rwxr-xr--
+- First character: file type ({{-}} file, {{d}} directory)
+- Next 3 (**rwx**): the **owner** (alice)
+- Next 3 (**r-x**): the **group** (staff)
+- Last 3 (**r--**): **others** (everyone else)
+
+Each slot is **r**ead, **w**rite, e**x**ecute. On directories, **x** means "allowed to enter".
+
+## Numeric (octal) permissions
+Add: **r = 4, w = 2, x = 1**.
+- {{rwx}} = 7, {{rw-}} = 6, {{r-x}} = 5, {{r--}} = 4
+- {{chmod 755 file}} → owner rwx, group r-x, others r-x
+- {{chmod 644 file}} → owner rw-, group r--, others r--
+- {{chmod 600 secret.txt}} → only the owner can read/write
+
+## Symbolic mode and ownership
+[[code]]
+chmod u+x script.sh        # add execute for the owner
+chmod go-w file.txt        # remove write for group and others
+chown alice:staff file.txt # change owner and group (needs sudo)
+[[/code]]
+
+!! Avoid {{chmod 777}}. Giving everyone write access is a classic security mistake. Use the minimum permissions that work.
+`,[
+ Q('What access does chmod 644 file give?',['Owner read/write; group and others read-only','Everyone full access','Owner execute only','No one can read it'],0,'6 = rw-, 4 = r--, 4 = r--.'),
+ Q('Which numeric mode equals rwxr-x---?',['750','755','640','700'],0,'rwx = 7, r-x = 5, --- = 0, so 750.'),
+ Q('What does chmod u+x script.sh do?',['Removes execute from everyone','Adds execute permission for the file owner','Changes the owner to user x','Deletes the script'],1,'u = user (owner), +x = add execute.')
+ ]),
+
+ L('Users, Groups & sudo',String.raw`
+## Who are you?
+[[code]]
+whoami          # current user name
+id              # user ID, group ID and group memberships
+groups          # groups you belong to
+[[/code]]
+
+## Key account files
+- {{/etc/passwd}} — list of accounts (world-readable, no passwords)
+- {{/etc/shadow}} — **hashed** passwords, readable only by root
+- {{/etc/group}} — group definitions
+
+The **root** user has UID **0** and can do anything.
+
+## Managing accounts (needs privileges)
+[[code]]
+sudo adduser maria                 # create a user
+sudo passwd maria                  # set a password
+sudo usermod -aG sudo maria        # add to the "sudo" group (-a = append!)
+sudo userdel -r maria              # delete the user and home dir
+[[/code]]
+
+## sudo: temporary power
+{{sudo command}} runs one command as root, after asking for **your** password, and logs it (often in {{/var/log/auth.log}}). That's safer than logging in as root all day.
+
+[[code]]
+sudo apt update          # refresh package lists (Debian/Ubuntu)
+sudo apt install nmap    # install software
+sudo visudo              # safely edit sudo rules
+[[/code]]
+
+!! Always include {{-a}} with {{usermod -G}}. Without it you replace the user's groups instead of adding one.
+`,[
+ Q('Where are Linux password hashes stored?',['/etc/shadow','/etc/passwd','/tmp/passwords','/home/passwords'],0,'/etc/shadow is root-only. /etc/passwd is world-readable.'),
+ Q('Which command adds an existing user to an extra group without removing other groups?',['usermod -aG','chmod -G','chown -aG','groupdel'],0,'-a (append) with -G (groups) preserves existing memberships.'),
+ Q('What is the UID of the root user?',['0','1','100','1000'],0,'Root is always UID 0.')
+ ]),
+
+ L('Text Processing: grep, Pipes & Redirection',String.raw`
+Linux shines at slicing text, which is perfect for logs and security analysis.
+
+## grep: search text
+[[code]]
+grep "error" app.log           # lines containing "error"
+grep -i "error" app.log        # ignore case
+grep -n "error" app.log        # show line numbers
+grep -v "debug" app.log        # lines NOT matching
+grep -r "password" /etc/       # search recursively in a directory
+[[/code]]
+
+## Pipes: connect commands
+The pipe {{|}} feeds the output of one command into the next.
+[[code]]
+cat /etc/passwd | wc -l              # count lines
+ls -l | grep ".txt"
+cut -d: -f1 /etc/passwd | sort       # list usernames alphabetically
+[[/code]]
+
+## Handy filters
+- {{sort}} — sort lines. {{sort -n}} numeric, {{sort -r}} reverse.
+- {{uniq -c}} — count consecutive duplicates (sort first!).
+- {{wc -l}} — count lines.
+- {{cut -d: -f1}} — take field 1, with ":" as the delimiter.
+
+## A classic: top repeated lines
+[[code]]
+sort access.log | uniq -c | sort -nr | head
+[[/code]]
+
+## Redirection
+[[code]]
+echo "hello" > file.txt        # overwrite file
+echo "world" >> file.txt       # append to file
+ls /nonexistent 2> errors.txt  # redirect errors (stderr)
+[[/code]]
+
+!! {{>}} silently overwrites existing files. Use {{>>}} if you want to add to the end.
+`,[
+ Q('What is the difference between > and >> ?',['> overwrites the file; >> appends to it','> appends; >> overwrites','They are identical','> deletes the file; >> copies it'],0,'Using > on an existing file replaces its contents.'),
+ Q('What does grep -i do?',['Ignores case when matching','Inverts the match','Lists line numbers','Searches recursively'],0,'-i = case-insensitive. -v inverts, -n adds line numbers, -r is recursive.'),
+ Q('What does the pipe symbol | do?',['Sends one command\'s output as input to the next command','Saves output to a file','Runs commands in the background','Deletes output'],0,'Pipes let you chain small tools together.')
+ ]),
+
+ L('Processes & Services',String.raw`
+A running program is a **process**, and each has a **PID** (process ID).
+
+## See processes
+[[code]]
+ps aux                 # all processes, all users
+ps aux | grep nginx    # find a specific one
+top                    # live view (q to quit); htop is a nicer version
+[[/code]]
+
+## Stop processes
+[[code]]
+kill 1234              # ask politely to stop (SIGTERM)
+kill -9 1234           # force kill (SIGKILL), which cannot be ignored
+pkill firefox          # kill by name
+[[/code]]
+Try plain {{kill}} first so the program can clean up. Use {{-9}} as a last resort.
+
+## Foreground & background
+[[code]]
+sleep 300 &            # start in the background
+jobs                   # list background jobs
+fg %1                  # bring job 1 to the foreground
+# Ctrl+Z pauses a job, and bg resumes it in the background
+[[/code]]
+
+## Services with systemd
+Services (daemons) such as web servers and SSH are managed by **systemctl**:
+[[code]]
+systemctl status ssh
+sudo systemctl start ssh
+sudo systemctl stop ssh
+sudo systemctl restart ssh
+sudo systemctl enable ssh     # start automatically at boot
+journalctl -u ssh -n 50       # last 50 log lines for the service
+[[/code]]
+`,[
+ Q('Which command forcefully terminates process 1234 and cannot be ignored by the process?',['kill -9 1234','kill 1234','stop 1234','ps -k 1234'],0,'SIGKILL (signal 9) is enforced by the kernel.'),
+ Q('What does systemctl enable ssh do?',['Makes the ssh service start automatically at boot','Deletes the ssh service','Shows ssh logs','Blocks port 22'],0,'enable = start at boot. start = start right now.'),
+ Q('Which command lists all running processes for all users?',['ps aux','ls proc','tasks --all','list -p'],0,'ps aux is the classic process listing.')
+ ]),
+
+ L('Networking Commands',String.raw`
+## Inspect your network
+[[code]]
+ip a                    # interfaces and IP addresses (replaces ifconfig)
+ip route                # routing table / default gateway
+ping -c 4 example.com   # test connectivity (4 packets)
+dig example.com         # DNS lookup (or: nslookup example.com)
+[[/code]]
+
+## What's listening?
+[[code]]
+ss -tuln                # TCP/UDP listening sockets, numeric ports
+sudo ss -tulnp          # also show the owning process
+[[/code]]
+Every listening port is part of your attack surface, so know what each one is for.
+
+## Transfer data
+[[code]]
+curl https://example.com            # fetch a page
+curl -I https://example.com         # headers only
+wget https://example.com/file.zip   # download a file
+[[/code]]
+
+## Secure remote access
+[[code]]
+ssh alice@192.168.1.50              # encrypted remote login (port 22)
+scp report.txt alice@192.168.1.50:/home/alice/   # secure copy
+ssh-keygen -t ed25519               # create a key pair for passwordless, safer login
+[[/code]]
+
+## Firewall basics (Ubuntu's ufw)
+[[code]]
+sudo ufw allow 22/tcp
+sudo ufw enable
+sudo ufw status
+[[/code]]
+
+!! Prefer SSH keys over passwords, and consider disabling root login over SSH.
+`,[
+ Q('Which command shows the ports your system is listening on?',['ss -tuln','ping -l','ls -ports','ip route -p'],0,'ss -tuln lists TCP/UDP listening sockets with numeric ports.'),
+ Q('What does SSH provide?',['Encrypted remote login and command execution','Web page rendering','A graphical text editor','DNS caching'],0,'SSH = Secure Shell.'),
+ Q('Which command shows your interfaces and IP addresses?',['ip a','dns show','ping --me','netlist'],0,'ip a (or ip addr).')
+ ]),
+
+ L('Bash Scripting Basics',String.raw`
+A **Bash script** is a text file of commands, perfect for automating repetitive tasks.
+
+## Your first script
+Save as {{greet.sh}}:
+[[code]]
+#!/bin/bash
+# greet.sh - say hello to a name
+name="$1"                      # first argument
+
+if [ -z "$name" ]; then
+    echo "Usage: $0 <name>"
+    exit 1
+fi
+
+for i in 1 2 3; do
+    echo "Hello, $name! ($i)"
+done
+[[/code]]
+
+Make it executable and run it:
+[[code]]
+chmod +x greet.sh
+./greet.sh Ana
+[[/code]]
+
+## Building blocks
+- **Shebang** {{#!/bin/bash}}: first line, tells Linux which interpreter to use.
+- **Variables:** {{count=5}} (**no spaces** around =), read with {{$count}}.
+- **Arguments:** {{$1}}, {{$2}}, {{$0}} (script name), {{$#}} (how many).
+- **Command output:** {{today=$(date +%F)}}
+- **Exit codes:** every command ends with a code; {{0}} means success, anything else means failure. Check the last one with {{$?}}.
+
+## Conditions
+[[code]]
+if [ -f /etc/passwd ]; then echo "exists"; fi     # -f file exists, -d directory exists
+if [ "$a" -gt 5 ]; then echo "big"; fi            # -gt -lt -eq for numbers
+[[/code]]
+
+## Good habits
+- Always quote variables: {{"$name"}}.
+- Comment your code. Test with harmless data first.
+- Schedule scripts with {{cron}} ({{crontab -e}}).
+`,[
+ Q('What is the first line of a Bash script called, and what is its purpose?',['The shebang, which tells the system which interpreter to run','The header, which sets permissions','The footer, which ends the script','The prompt, which shows the user name'],0,'#!/bin/bash tells Linux to run the file with Bash.'),
+ Q('What exit code means a command succeeded?',['0','1','-1','255'],0,'0 = success. Non-zero indicates an error.'),
+ Q('Which line correctly assigns a value in Bash?',['count=5','count = 5','$count := 5','set count 5'],0,'No spaces are allowed around = in Bash assignments.')
+ ]),
+
+ L('FINAL TEST: Linux',String.raw`
+Last stop. Show what you've learned across lectures 1–9 and the two labs.
+
+## Quick review
+- Kernel, distros, shell, the {{/}} filesystem and {{/etc}}, {{/var/log}}
+- {{pwd}}, {{ls}}, {{cd}}, paths, {{~}}, {{..}}
+- {{touch}}, {{mkdir -p}}, {{cp}}, {{mv}}, {{rm}}, {{cat}}, {{head}}, {{tail -f}}
+- Permissions: rwx, octal values, {{chmod}}, {{chown}}
+- Users, groups, {{id}}, {{sudo}}, {{/etc/passwd}} vs {{/etc/shadow}}
+- {{grep}}, pipes, {{sort | uniq -c}}, {{>}} vs {{>>}}, {{2>}}
+- {{ps}}, {{top}}, {{kill}}, {{systemctl}}
+- {{ip a}}, {{ss -tuln}}, {{ping}}, {{ssh}}, {{scp}}
+- Bash: shebang, variables, if/for, exit codes, cron
+
+## Exam rules
+- 25 questions, **70% to pass** (18 or more correct).
+- Unlimited retries, and answer order is reshuffled each time.
+`,[
+ Q('Which directory generally holds system configuration files?',['/etc','/bin','/tmp','/proc'],0,'/etc = configuration.'),
+ Q('Which command takes you to your home directory?',['cd ~','cd /root/..','cd home!','cd ^'],0,'cd ~ (or just cd).'),
+ Q('Which permission setting allows only the owner to read and write a file?',['chmod 600','chmod 777','chmod 444','chmod 111'],0,'600 = rw------- .'),
+ Q('Which command renames report.txt to final.txt?',['mv report.txt final.txt','rm report.txt final.txt','cat report.txt final.txt','ls report.txt final.txt'],0,'mv renames by moving to a new name.'),
+ Q('What does grep -r "password" /etc/ do?',['Recursively searches files under /etc for the text "password"','Removes the word "password" from /etc','Renames /etc','Reads the last line of /etc'],0,'-r searches directories recursively.'),
+ Q('Which operator appends output to the end of an existing file?',['>>','>','|','&&'],0,'>> appends. > overwrites.'),
+ Q('What does kill -9 do?',['Forcefully terminates a process','Pauses a process','Lowers its priority','Restarts the computer'],0,'SIGKILL cannot be caught or ignored by the process.'),
+ Q('Which command displays listening network sockets with numeric ports?',['ss -tuln','ls -net','ping -s','cat /dev/net'],0,'ss -tuln.'),
+ Q('In Bash, what does $? contain?',['The exit status of the last command','The number of arguments','The current directory','The script name'],0,'0 means success, anything else indicates failure.'),
+ Q('Where are hashed user passwords stored on Linux?',['/etc/shadow','/etc/hosts','/var/log/passwords','/usr/bin/passwd'],0,'/etc/shadow is readable only by root.'),
+ Q('Which file lists user accounts (but not password hashes)?',['/etc/shadow','/etc/passwd','/var/log/users','/boot/accounts'],1,'/etc/passwd is world-readable and holds account info only.'),
+ Q('Which command prints your current directory?',['cwd','where','pwd','cd -p'],2,'pwd = print working directory.'),
+ Q('What does ls -lh add compared with ls -l?',['Hidden files','Human-readable file sizes','Sorting by hash','Recursion'],1,'-h shows sizes like 4.0K or 1.2M instead of raw bytes.'),
+ Q('Which command creates the nested directories lab/week1/data in one step?',['mkdir -p lab/week1/data','touch lab/week1/data','cd -p lab/week1/data','ls -p lab/week1/data'],0,'-p creates parent directories as needed.'),
+ Q('Which command shows only the first 5 lines of a file?',['tail -n 5 file','cat -5 file','head -n 5 file','top 5 file'],2,'head shows the beginning of a file; tail shows the end.'),
+ Q('What access does chmod 755 give?',['Owner full; group and others read and execute','Everyone full access','Only the owner can access it','Nobody can access it'],0,'7 = rwx, 5 = r-x, 5 = r-x.'),
+ Q('Which command changes the owner of a file?',['chmod','chown','owner','chgrp-all'],1,'chown user:group file. It usually needs sudo.'),
+ Q('Which command shows your user ID and group memberships?',['id','uid','ls -u','whoami -a'],0,'id prints uid, gid and groups.'),
+ Q('Why do you usually sort before using uniq -c?',['uniq only collapses adjacent duplicate lines','sort encrypts the data','uniq needs root','uniq only reads sorted file names'],0,'Sorting brings identical lines next to each other so uniq can count them.'),
+ Q('Which operator redirects error messages (stderr) to a file?',['>>','2>','|','&&'],1,'2> sends file descriptor 2 (stderr) to a file.'),
+ Q('Which command gives a live, constantly updating view of running processes?',['history','ls -p','top','whoami'],2,'top (or htop) shows live CPU and memory use per process.'),
+ Q('Which command sends exactly 4 test packets to example.com?',['ping -c 4 example.com','ping --loop example.com','trace 4 example.com','curl -4 example.com'],0,'-c sets the packet count.'),
+ Q('Which command copies a file securely to a remote machine over SSH?',['cp -r','scp','tail','ss'],1,'scp = secure copy.'),
+ Q('Which Bash test checks that a regular file exists?',['[ -d file ]','[ -z file ]','[ -f file ]','[ -gt file ]'],2,'-f tests for a regular file, -d for a directory.'),
+ Q('What is cron used for?',['Scheduling commands and scripts to run automatically','Compressing files','Encrypting disks','Changing passwords'],0,'Edit your schedule with crontab -e.')
+ ],true)
+ ],
+
+ labs:[
+  {t:'Lab 1: Filesystem Explorer', after:3, mins:7, kind:'term',
+   p:'student@lab:~$ ',
+   intro:String.raw`
+Get comfortable moving around, making folders, writing files and copying them. You'll type real Linux commands into a **simulated terminal**, so nothing touches your computer.
+
+## How it works
+- Read the step, type the command, press **Enter**.
+- Stuck? Press the **hint** button once for a nudge and again to reveal the answer.
+- Type {{clear}} to wipe the screen. Remember: Linux is **case-sensitive**.
+
+!! To try these for real, use a Linux VM, WSL on Windows, or a free online Linux terminal. The commands are identical.
+`,
+   steps:[
+    {task:'Print your **current working directory**.',
+     hint:'The command is three letters: "print working directory".',
+     ans:'pwd', accept:/^pwd$/, out:'/home/student',
+     learn:'{{pwd}} tells you where you are. {{/home/student}} is your home directory.'},
+    {task:'List **all files** (including hidden ones) in **long format**.',
+     hint:'ls with two flags: -l for long and -a for all.',
+     ans:'ls -la', accept:/^ls\s+(-la|-al|-a\s+-l|-l\s+-a)$/,
+     out:`total 24
+drwxr-x--- 3 student student 4096 Dec  2 09:10 .
+drwxr-xr-x 3 root    root    4096 Nov 20 14:02 ..
+-rw-r--r-- 1 student student  220 Nov 20 14:02 .bash_logout
+-rw-r--r-- 1 student student 3771 Nov 20 14:02 .bashrc
+drwxr-xr-x 2 student student 4096 Dec  2 09:05 Documents`,
+     learn:'Names starting with a dot are hidden. The first column shows permissions, and {{d}} means directory.'},
+    {task:'Create a new directory called {{lab}}.',
+     hint:'The command is "make directory".',
+     ans:'mkdir lab', accept:/^mkdir\s+lab$/, out:'',
+     learn:'Silence means success. Linux commands only speak up when something is wrong.'},
+    {task:'**Move into** the {{lab}} directory.',
+     hint:'cd means "change directory".',
+     ans:'cd lab', accept:/^cd\s+(lab|\.\/lab|~\/lab|\/home\/student\/lab)$/, out:'',
+     learn:'Notice the prompt now shows {{~/lab}}. That is a relative path from your current directory.'},
+    {p:'student@lab:~/lab$ ', task:'Create a file called {{notes.txt}} containing the text {{hello linux}} using {{echo}} and the redirect operator {{>}}.',
+     hint:'echo "hello linux" > notes.txt',
+     ans:'echo "hello linux" > notes.txt', accept:/^echo\s+["']?hello linux["']?\s*>\s*notes\.txt$/, out:'',
+     learn:'{{>}} sends output into a file (overwriting it). Use {{>>}} to append instead.'},
+    {task:'Display the contents of {{notes.txt}}.',
+     hint:'cat prints a file to the screen.',
+     ans:'cat notes.txt', accept:/^cat\s+notes\.txt$/, out:'hello linux',
+     learn:'{{cat}} prints the whole file. For long files use {{less}}, {{head}} or {{tail}}.'},
+    {task:'Make a **copy** of {{notes.txt}} named {{backup.txt}}.',
+     hint:'cp source destination',
+     ans:'cp notes.txt backup.txt', accept:/^cp\s+notes\.txt\s+backup\.txt$/, out:'',
+     learn:'{{cp}} copies. {{mv}} would have moved (or renamed) it instead.'},
+    {task:'List the files in the current directory to confirm both exist.',
+     hint:'Just the two-letter list command.',
+     ans:'ls', accept:/^ls$/, out:'backup.txt  notes.txt',
+     learn:'Both files are there. There is no Recycle Bin on the command line, so be careful with {{rm}}!'}
+   ],
+   wrap:'You navigated, created a directory and a file, read it, and copied it: the daily bread-and-butter of Linux work.'},
+
+  {t:'Lab 2: Permissions & Log Detective', after:6, mins:9, kind:'term',
+   p:'student@lab:~$ ',
+   intro:String.raw`
+Your home folder contains three files: {{report.sh}}, {{auth.log}} and {{secret.txt}}. You'll fix a script's permissions, hunt through a login log with {{grep}} and lock down a secret file. It's all in a **simulated terminal**.
+
+## How it works
+- Type the command for each step and press **Enter**.
+- Use the hint button if you get stuck (hint first, then the answer).
+- This lab connects Linux skills to the security skills from the Cybersecurity track.
+
+!! Failed logins from one IP address followed by a success can signal a brute-force attack. Keep an eye on the log!
+`,
+   steps:[
+    {task:'Look at the **permissions** of {{report.sh}} using a long listing.',
+     hint:'ls with the -l flag, followed by the file name.',
+     ans:'ls -l report.sh', accept:/^ls\s+-[a-z]*l[a-z]*\s+report\.sh$/,
+     out:'-rw-r--r-- 1 student student 64 Dec  2 09:00 report.sh',
+     learn:'{{-rw-r--r--}} means the owner can read and write, but **nobody** can execute it.'},
+    {task:'Try to **run** the script from the current directory.',
+     hint:'Use ./ before the script name.',
+     ans:'./report.sh', accept:/^\.\/report\.sh$/, err:true,
+     out:'bash: ./report.sh: Permission denied',
+     learn:'As expected, it fails because there is no execute ({{x}}) permission.'},
+    {task:'Give the owner **execute** permission on {{report.sh}}.',
+     hint:'chmod u+x file (u = user/owner, +x = add execute).',
+     ans:'chmod u+x report.sh', accept:/^chmod\s+(u\+x|\+x|a\+x|700|744|755|775)\s+report\.sh$/, out:'',
+     learn:'{{chmod u+x}} adds execute for the owner only, which is the minimum needed.'},
+    {task:'**Run the script** again.',
+     hint:'Same command as before.',
+     ans:'./report.sh', accept:/^\.\/report\.sh$/,
+     out:'Log report generated: 6 login events found in auth.log',
+     learn:'It works now. Permissions control **who** may read, write or execute.'},
+    {task:'Show the **first 5 lines** of {{auth.log}}.',
+     hint:'head -n 5 file',
+     ans:'head -n 5 auth.log', accept:/^head\s+(-n\s*5|-5)\s+auth\.log$/,
+     out:`Jan 10 09:01:12 lab sshd[811]: Failed password for root from 203.0.113.9 port 40222 ssh2
+Jan 10 09:01:15 lab sshd[811]: Failed password for root from 203.0.113.9 port 40224 ssh2
+Jan 10 09:01:19 lab sshd[811]: Failed password for admin from 203.0.113.9 port 40230 ssh2
+Jan 10 09:02:03 lab sshd[815]: Accepted publickey for student from 198.51.100.4 port 51022 ssh2
+Jan 10 09:02:40 lab sshd[819]: Failed password for test from 203.0.113.9 port 40251 ssh2`,
+     learn:'Spot the pattern: many failures from {{203.0.113.9}} against different usernames.'},
+    {task:'Use {{grep}} to show only the lines containing {{Failed}} in {{auth.log}}.',
+     hint:'grep "pattern" filename',
+     ans:'grep "Failed" auth.log', accept:/^grep\s+(-i\s+)?["']?failed["']?\s+auth\.log$/i,
+     out:`Jan 10 09:01:12 lab sshd[811]: Failed password for root from 203.0.113.9 port 40222 ssh2
+Jan 10 09:01:15 lab sshd[811]: Failed password for root from 203.0.113.9 port 40224 ssh2
+Jan 10 09:01:19 lab sshd[811]: Failed password for admin from 203.0.113.9 port 40230 ssh2
+Jan 10 09:02:40 lab sshd[819]: Failed password for test from 203.0.113.9 port 40251 ssh2
+Jan 10 09:02:44 lab sshd[822]: Failed password for oracle from 203.0.113.9 port 40260 ssh2`,
+     learn:'All five failures come from one IP in under two minutes, which looks like **password guessing** (brute force).'},
+    {task:'**Count** the failed attempts by piping your grep into {{wc -l}} (or by using {{grep -c}}).',
+     hint:'grep "Failed" auth.log | wc -l',
+     ans:'grep "Failed" auth.log | wc -l',
+     accept:/^(grep\s+(-i\s+)?["']?failed["']?\s+auth\.log\s*\|\s*wc\s+-l|grep\s+-c\s+["']?failed["']?\s+auth\.log)$/i,
+     out:'5',
+     learn:'Pipes chain small tools together. {{wc -l}} counts lines. In real life you would also block that IP.'},
+    {task:'{{secret.txt}} is readable by everyone. **Lock it down** so only the owner can read and write it, using the numeric mode.',
+     hint:'Owner rw- = 6, group --- = 0, others --- = 0.',
+     ans:'chmod 600 secret.txt', accept:/^chmod\s+(600|u=rw,go=)\s+secret\.txt$/, out:'',
+     learn:'{{600}} = {{rw-------}}: least privilege in action. Avoid {{chmod 777}}!'}
+   ],
+   wrap:'You fixed a script with chmod, investigated a brute-force attempt with head, grep and pipes, and applied least privilege to a secret file. That is a real blue-team workflow.'}
+ ]
+}
+};
+
+/* ============================================================
+   APP LOGIC  (routing, rendering, quizzes, labs, saved progress)
+   ============================================================ */
+const KEYS=Object.keys(TRACKS);
+const $=s=>document.querySelector(s);
+const app=$('#app');
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const inline=s=>esc(s).replace(/\{\{(.+?)\}\}/g,'<code>$1</code>').replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>');
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+/* ---- saved progress (localStorage, safe if blocked) ---- */
+const STORE='shellschool.v2';
+let progress={};
+try{progress=JSON.parse(localStorage.getItem(STORE))||{}}catch(e){progress={}}
+const save=()=>{try{localStorage.setItem(STORE,JSON.stringify(progress))}catch(e){}};
+const rec=(t,k)=>(progress[t]&&progress[t][k])||null;
+const doneCount=t=>TRACKS[t].lectures.filter((_,i)=>rec(t,i+1)&&rec(t,i+1).done).length;
+const labsDone=t=>TRACKS[t].labs.filter((_,i)=>rec(t,'lab'+(i+1))&&rec(t,'lab'+(i+1)).done).length;
+const bar=n=>'['+'█'.repeat(n)+'░'.repeat(10-n)+'] '+(n*10)+'%';
+function setDone(tk,key,extra){
+  progress[tk]=progress[tk]||{};
+  progress[tk][key]=Object.assign({},progress[tk][key],extra||{},{done:true});
+  save();
+  const a=document.querySelector('.side a[data-k="'+key+'"]');
+  if(a){a.classList.add('done');a.querySelector('.n').textContent='✓'}
+  const m=$('.side .meter'); if(m) m.textContent=bar(doneCount(tk));
+}
+
+/* ---- lecture text -> HTML ---- */
+function blocks(txt){
+  return txt.split(/\n\s*\n/).map(b=>b.trim()).filter(Boolean).map(b=>{
+    if(b.startsWith('## ')&&b.indexOf('\n')<0) return '<h3>'+inline(b.slice(3))+'</h3>';
+    if(b.startsWith('!! ')) return '<div class="callout">'+inline(b.slice(3))+'</div>';
+    const lines=b.split('\n'); let out='',i=0;
+    while(i<lines.length){
+      if(lines[i].startsWith('## ')){out+='<h3>'+inline(lines[i].slice(3))+'</h3>';i++;continue}
+      if(/^(- |\d+\. )/.test(lines[i])){
+        const ol=/^\d+\. /.test(lines[i]); let li='';
+        while(i<lines.length&&/^(- |\d+\. )/.test(lines[i])){li+='<li>'+inline(lines[i].replace(/^(- |\d+\. )/,''))+'</li>';i++}
+        out+=(ol?'<ol style="padding-left:22px;max-width:70ch">':'<ul>')+li+(ol?'</ol>':'</ul>');continue}
+      let p=[];while(i<lines.length&&!/^(- |\d+\. |## )/.test(lines[i])){p.push(lines[i]);i++}
+      out+='<p>'+inline(p.join(' '))+'</p>';
+    }
+    return out;
+  }).join('');
+}
+function render(src){
+  return src.trim().split(/\[\[code\]\]\n?([\s\S]*?)\n?\[\[\/code\]\]/).map((p,i)=>
+    i%2 ? '<div class="code"><button class="copy" type="button">copy</button><pre><code>'+esc(p)+'</code></pre></div>' : blocks(p)
+  ).join('');
+}
+
+/* ---- header tabs ---- */
+function tabs(active){
+  $('#tabs').innerHTML=KEYS.map(k=>`<a href="#/${k}/1" ${active===k?'aria-current="page"':''}>${TRACKS[k].name.toLowerCase()}</a>`).join('');
+  document.body.dataset.track=active||'';
+}
+
+/* ---- shared sidebar (lectures + labs) ---- */
+function sidebar(tk,cur){
+  const T=TRACKS[tk], d=doneCount(tk);
+  const item=(key,label,title,done,isCur,tag)=>`<li><a href="#/${tk}/${key}" data-k="${key}" class="${done?'done':''}" ${isCur?'aria-current="page"':''}>
+     <span class="n">${done?'✓':label}</span><span class="t">${esc(title)}</span>${tag?`<span class="tag">${tag}</span>`:''}</a></li>`;
+  return `<aside class="side" aria-label="${T.name} navigation">
+    <h2>${T.name}</h2><div class="meter">${bar(d)}</div>
+    <ol>${T.lectures.map((l,i)=>{const r=rec(tk,i+1);return item(i+1,i+1,l.t.replace(/^FINAL TEST: /,'Final test: '),r&&r.done,cur===i+1,l.test?'EXAM':'')}).join('')}</ol>
+    <h2 class="lh">Hands-on labs</h2>
+    <ol>${T.labs.map((l,i)=>{const k='lab'+(i+1),r=rec(tk,k);return item(k,'L'+(i+1),l.t.replace(/^Lab \d: /,''),r&&r.done,cur===k,'LAB')}).join('')}</ol>
+  </aside>`;
+}
+
+/* ---- home ---- */
+function home(){
+  tabs(null); document.title='ShellSchool — Learn Cybersecurity, PowerShell & Linux';
+  const colors={cyber:'#ffb347',powershell:'#5aa9ff',linux:'#5af78e'};
+  app.innerHTML=`
+  <section class="hero">
+    <p class="kicker">// free · self-paced · 30 lectures · 6 labs</p>
+    <h1>Learn to talk to <em>machines</em><span class="cursor" aria-hidden="true"></span></h1>
+    <p class="lead">Three tracks, ten lectures each. Every lecture ends with a short checkpoint quiz, each track has two hands-on labs, and lecture 10 is a 25-question final exam. Read, practice, then prove it.</p>
+  </section>
+  <section class="cards" aria-label="Course tracks">
+  ${KEYS.map(k=>{const T=TRACKS[k],d=doneCount(k),ld=labsDone(k);
+    const next=T.lectures.findIndex((_,i)=>!(rec(k,i+1)&&rec(k,i+1).done));
+    return `<a class="card" href="#/${k}/${next<0?1:next+1}" style="--acc:${colors[k]}">
+      <div class="chrome"><i></i><i></i><i></i><span>${T.file}</span></div>
+      <div class="cardbody">
+        <div class="glyph">${T.glyph}</div>
+        <h2>${T.name}</h2>
+        <p>${T.blurb}</p>
+        <div class="bar" aria-label="${d} of 10 lectures complete">${bar(d)}</div>
+        <div class="bar2">labs: ${ld}/2 complete</div>
+        <span class="go">${d===10?'Track complete — review →':d>0?'Continue lecture '+(next+1)+' →':'Start track →'}</span>
+      </div></a>`}).join('')}
+  </section>
+  <section class="how" aria-label="How it works">
+    <div><b>1 · Read</b>Short, practical lectures with copy-ready commands.</div>
+    <div><b>2 · Practice</b>Two guided labs per track in a safe, simulated environment.</div>
+    <div><b>3 · Check</b>Score 2 of 3 on a checkpoint to complete a lecture.</div>
+    <div><b>4 · Prove it</b>Pass the 25-question lecture 10 exam with 70% or higher.</div>
+  </section>`;
+}
+
+/* ---- lecture page ---- */
+function lecture(tk,n){
+  const T=TRACKS[tk]; if(!T) return home();
+  n=Math.min(10,Math.max(1,parseInt(n,10)||1));
+  const lec=T.lectures[n-1];
+  tabs(tk); document.title=`${T.name} ${n}/10 — ${lec.t} · ShellSchool`;
+  const prev=n>1?`<a class="btn ghost" href="#/${tk}/${n-1}">← Lecture ${n-1}</a>`:'<span></span>';
+  const next=n<10?`<a class="btn ghost" href="#/${tk}/${n+1}">Lecture ${n+1} →</a>`:`<a class="btn ghost" href="#/">All tracks</a>`;
+  const best=rec(tk,n);
+  const labCta=T.labs.map((l,i)=>({l,i})).filter(o=>o.l.after===n).map(o=>
+    `<a class="labcta" href="#/${tk}/lab${o.i+1}"><span class="tag">LAB ${o.i+1}</span><b>${esc(o.l.t.replace(/^Lab \d: /,''))}</b><span class="go2">Hands-on practice · about ${o.l.mins} min →</span></a>`).join('');
+  const nq=lec.qs.length;
+  app.innerHTML=`<div class="lay">${sidebar(tk,n)}
+  <article class="lec">
+    ${lec.test?'<span class="badge">FINAL EXAM</span>':''}
+    <p class="path"><b>~/${tk}/lecture-${String(n).padStart(2,'0')}</b>$ cat ${T.file.split('.')[0]}.md</p>
+    <h1>${n}. ${esc(lec.t.replace(/^FINAL TEST: /,''))}</h1>
+    <div class="prose">${render(lec.b)}</div>
+    ${labCta}
+    <section class="quiz" aria-labelledby="qh">
+      <header><h2 id="qh">${lec.test?'$ ./final_exam.sh':'$ ./checkpoint.sh'}</h2>
+        <span>${nq} questions · pass: ${lec.test?'70% ('+Math.ceil(.7*nq)+'+ correct)':'2 of 3'}${best?' · best: '+best.best+'/'+best.total:''}</span></header>
+      <form id="quizForm" novalidate></form>
+    </section>
+    <nav class="pager" aria-label="Lecture navigation">${prev}${next}</nav>
+  </article></div>`;
+  buildQuiz(tk,n,lec);
+  window.scrollTo(0,0);
+}
+
+/* ---- quiz ---- */
+function buildQuiz(tk,n,lec){
+  const form=$('#quizForm');
+  const qs=lec.qs, orders=qs.map(q=>shuffle(q.o.map((_,i)=>i)));
+  form.innerHTML=qs.map((q,i)=>`
+    <fieldset>
+      <legend><span class="qn">Q${i+1}.</span>${inline(q.q)}</legend>
+      ${orders[i].map(oi=>`<label class="opt" data-i="${oi}"><input type="radio" name="q${i}" value="${oi}"><span>${inline(q.o[oi])}</span></label>`).join('')}
+      <div class="why" aria-live="polite"><b>Why:</b> ${inline(q.w)}</div>
+    </fieldset>`).join('')+
+    `<div class="actions"><button class="btn" type="submit">${lec.test?'Grade exam':'Check answers'}</button><span class="count" id="cnt">0/${qs.length} answered</span><span class="msg" role="alert"></span></div>
+     <div id="result" aria-live="polite"></div>`;
+
+  form.onchange=()=>{
+    const a=qs.filter((_,i)=>form.querySelector(`input[name=q${i}]:checked`)).length;
+    $('#cnt').textContent=a+'/'+qs.length+' answered';
+  };
+  form.onsubmit=e=>{
+    e.preventDefault();
+    const sets=[...form.querySelectorAll('fieldset')];
+    const picks=qs.map((_,i)=>{const c=form.querySelector(`input[name=q${i}]:checked`);return c?+c.value:null});
+    if(picks.includes(null)){
+      form.querySelector('.msg').textContent='Answer every question first ('+picks.filter(p=>p===null).length+' left).';
+      const first=picks.indexOf(null); sets[first].scrollIntoView({behavior:'smooth',block:'center'}); return}
+    let score=0;
+    sets.forEach((fs,i)=>{
+      fs.classList.add('checked');
+      fs.querySelectorAll('.opt').forEach(l=>{
+        const oi=+l.dataset.i; l.querySelector('input').disabled=true;
+        if(oi===qs[i].a) l.classList.add('right'); else if(oi===picks[i]) l.classList.add('wrong');
+      });
+      if(picks[i]===qs[i].a) score++;
+    });
+    const total=qs.length, pass=score/total>=(lec.test?0.7:0.66);
+    const prev=rec(tk,n)||{best:0};
+    setDone(tk,n,{best:Math.max(prev.best||0,score),total});
+    if(!pass){ progress[tk][n].done=!!(prev&&prev.done); save(); const a=document.querySelector('.side a[data-k="'+n+'"]'); if(a&&!progress[tk][n].done){a.classList.remove('done');a.querySelector('.n').textContent=n} const m=$('.side .meter'); if(m) m.textContent=bar(doneCount(tk)); }
+    const hasNext=n<10;
+    $('#result').innerHTML=`<div class="result ${pass?'pass':'fail'}">
+      <div class="big">${pass?(lec.test?'EXAM PASSED':'CHECKPOINT PASSED'):'NOT YET'} — ${score}/${total}</div>
+      <p>${pass?(lec.test?'Excellent work. You\'ve finished the '+TRACKS[tk].name+' track. Try another track next!':'Nice. Lecture '+n+' is marked complete.'):'Read the explanations above, review the lecture'+(lec.test?' and labs':'')+', and try again. Answers are reshuffled.'}</p>
+      <div class="actions">
+        <button class="btn ghost" type="button" id="retry">Try again</button>
+        ${pass&&hasNext?`<a class="btn" href="#/${tk}/${n+1}">Next lecture →</a>`:''}
+        ${pass&&!hasNext?`<a class="btn" href="#/">Back to all tracks</a>`:''}
+      </div></div>`;
+    form.querySelector('.actions .btn[type=submit]').style.display='none';
+    $('#retry').onclick=()=>{lecture(tk,n); $('.quiz').scrollIntoView()};
+    $('#result').scrollIntoView({behavior:'smooth',block:'nearest'});
+  };
+}
+
+/* ---- lab page ---- */
+function labPage(tk,idx){
+  const T=TRACKS[tk], lab=T&&T.labs[idx-1]; if(!lab) return home();
+  tabs(tk); document.title=`${T.name} ${lab.t} · ShellSchool`;
+  const prev=idx===1?`<a class="btn ghost" href="#/${tk}/${lab.after}">← Lecture ${lab.after}</a>`:`<a class="btn ghost" href="#/${tk}/lab1">← Lab 1</a>`;
+  const next=idx===1?`<a class="btn ghost" href="#/${tk}/lab2">Lab 2 →</a>`:`<a class="btn ghost" href="#/${tk}/10">Final exam →</a>`;
+  app.innerHTML=`<div class="lay">${sidebar(tk,'lab'+idx)}
+  <article class="lec">
+    <span class="badge">LAB ${idx} · EASY · ~${lab.mins} MIN</span>
+    <p class="path"><b>~/${tk}/lab-${String(idx).padStart(2,'0')}</b>$ ./start_lab.sh</p>
+    <h1>${esc(lab.t.replace(/^Lab \d: /,''))}</h1>
+    <div class="prose">${render(lab.intro)}</div>
+    <div id="labBody"></div>
+    <nav class="pager" aria-label="Lab navigation">${prev}${next}</nav>
+  </article></div>`;
+  (lab.kind==='pick'?pickLab:termLab)(tk,idx,lab);
+  window.scrollTo(0,0);
+}
+
+/* ---- lab type 1: spot-the-red-flags inspector ---- */
+function pickLab(tk,idx,lab){
+  const box=$('#labBody'), sel=new Set(), items=lab.items;
+  box.innerHTML=`
+    <div class="task"><div class="meta">YOUR MISSION</div><p>${inline(lab.goal)}</p></div>
+    <div class="pick" role="group" aria-label="Items to inspect">
+      ${items.map((it,i)=>`<div><button type="button" class="pk" data-i="${i}" aria-pressed="false"><span class="k">${esc(it.k)}</span><span class="x">${inline(it.x)}</span><span class="flag"></span></button><div class="pkwhy" id="pw${i}" hidden></div></div>`).join('')}
+    </div>
+    <div class="actions"><button class="btn" type="button" id="chk">Check my answers</button><span class="count">${items.length} items to inspect</span></div>
+    <div id="labres" aria-live="polite"></div>`;
+  box.querySelectorAll('.pk').forEach(b=>b.onclick=()=>{
+    const i=+b.dataset.i; sel.has(i)?sel.delete(i):sel.add(i);
+    b.setAttribute('aria-pressed',sel.has(i)?'true':'false');
+  });
+  $('#chk').onclick=()=>{
+    let score=0;
+    items.forEach((it,i)=>{
+      const b=box.querySelector(`.pk[data-i="${i}"]`), ok=sel.has(i)===it.bad;
+      if(ok) score++;
+      b.disabled=true; b.classList.add('checked',ok?'right':'wrong');
+      b.querySelector('.flag').textContent=ok?'✓ correct':(it.bad?'✗ missed red flag':'✗ false alarm');
+      const w=$('#pw'+i); w.hidden=false; w.innerHTML=`<b>${it.bad?'Red flag':'Looks fine'}:</b> ${inline(it.why)}`;
+    });
+    const total=items.length, need=Math.ceil(total*.75), pass=score>=need;
+    if(pass) setDone(tk,'lab'+idx,{best:score,total}); 
+    $('#chk').style.display='none';
+    $('#labres').innerHTML=`<div class="result ${pass?'pass':'fail'}">
+      <div class="big">${pass?'LAB COMPLETE':'ALMOST'} — ${score}/${total}</div>
+      <p>${pass?inline(lab.wrap):'You need '+need+' of '+total+' to complete this lab. Read the explanations above, then try again.'}</p>
+      <div class="actions"><button class="btn ghost" type="button" id="redo">Try again</button>
+      ${pass?`<a class="btn" href="#/${tk}/${idx===1?'lab2':'10'}">${idx===1?'Next lab →':'Take the final exam →'}</a>`:''}</div></div>`;
+    $('#redo').onclick=()=>pickLab(tk,idx,lab);
+    $('#labres').scrollIntoView({behavior:'smooth',block:'nearest'});
+  };
+}
+
+/* ---- lab type 2: simulated terminal, step by step ---- */
+function termLab(tk,idx,lab){
+  const steps=lab.steps, N=steps.length; let s=0, hl=0, cur=steps[0].p||lab.p;
+  $('#labBody').innerHTML=`
+    <div class="task" id="task" aria-live="polite"></div>
+    <div class="term">
+      <div class="screen" id="scr" role="log" aria-label="Simulated terminal output" tabindex="0"></div>
+      <form id="tf" autocomplete="off"><label class="pr" id="pr" for="ti"></label><input id="ti" type="text" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="Type a command and press Enter"></form>
+    </div>
+    <div id="labres" aria-live="polite"></div>`;
+  const scr=$('#scr'), ti=$('#ti'), pr=$('#pr'), task=$('#task');
+  const say=h=>{scr.insertAdjacentHTML('beforeend',h);scr.scrollTop=scr.scrollHeight};
+  pr.textContent=cur;
+  say('<div class="sys"># Simulated terminal. Type a command and press Enter. Type "hint" if you get stuck.</div>');
+
+  function showTask(){
+    hl=0;
+    const st=steps[s];
+    task.innerHTML=`<div class="meta">STEP ${s+1} OF ${N}   [${'■'.repeat(s)}${'□'.repeat(N-s)}]</div>
+      <p>${inline(st.task)}</p>
+      <div class="hintrow"><button type="button" class="btn ghost sm" id="hb">Need a hint?</button><span class="hint" id="ht"></span></div>`;
+    const hb=$('#hb'), ht=$('#ht');
+    hb.onclick=()=>{
+      hl++;
+      if(hl===1){ht.innerHTML=inline(st.hint); hb.textContent='Show the answer'}
+      else{ht.innerHTML='Answer: <code>'+esc(st.ans)+'</code>'; hb.disabled=true}
+      ti.focus({preventScroll:true});
+    };
+  }
+  function finish(){
+    ti.disabled=true;
+    task.innerHTML='<div class="meta">ALL '+N+' STEPS COMPLETE</div><p>Great work. Lab finished!</p>';
+    setDone(tk,'lab'+idx,{best:N,total:N});
+    $('#labres').innerHTML=`<div class="result pass"><div class="big">LAB COMPLETE</div><p>${inline(lab.wrap)}</p>
+      <div class="actions"><button class="btn ghost" type="button" id="redo">Redo lab</button>
+      <a class="btn" href="#/${tk}/${idx===1?'lab2':'10'}">${idx===1?'Next lab →':'Take the final exam →'}</a></div></div>`;
+    $('#redo').onclick=()=>termLab(tk,idx,lab);
+    $('#labres').scrollIntoView({behavior:'smooth',block:'nearest'});
+  }
+  $('#tf').onsubmit=e=>{
+    e.preventDefault();
+    const v=ti.value.trim().replace(/\s+/g,' '); ti.value='';
+    if(!v||s>=N) return;
+    say(`<div class="ln"><span class="p">${esc(cur)}</span>${esc(v)}</div>`);
+    if(/^(clear|cls)$/i.test(v)){scr.innerHTML='';return}
+    if(/^hint$/i.test(v)){const hb=$('#hb'); if(hb&&!hb.disabled) hb.click(); return}
+    const st=steps[s];
+    if(st.accept.test(v)){
+      if(st.out) say(`<div class="${st.err?'err':'out'}">${esc(st.out)}</div>`);
+      say(`<div class="note">✓ ${inline(st.learn)}</div>`);
+      s++;
+      if(s<N){cur=steps[s].p||cur; pr.textContent=cur; showTask()} else finish();
+    } else {
+      say('<div class="err">Not quite. Re-read the step, or press the hint button.</div>');
+    }
+  };
+  showTask();
+  ti.focus({preventScroll:true});
+}
+
+/* ---- router ---- */
+function route(){
+  const [t,n]=location.hash.replace(/^#\/?/,'').split('/');
+  if(t&&TRACKS[t]){ const m=/^lab([12])$/.exec(n||''); m?labPage(t,+m[1]):lecture(t,n); }
+  else home();
+}
+window.addEventListener('hashchange',route);
+route();
+
+/* ---- copy buttons ---- */
+document.addEventListener('click',e=>{
+  const b=e.target.closest('.copy'); if(!b) return;
+  const txt=b.parentElement.querySelector('pre').innerText;
+  (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>{b.textContent='copied ✓'}).catch(()=>{b.textContent='press Ctrl+C'});
+  setTimeout(()=>b.textContent='copy',1400);
+});
+
+/* ---- reset ---- */
+$('#reset').onclick=()=>{ if(confirm('Erase all saved progress and scores?')){progress={};save();route();} };
+</script>
+</body>
+</html>
